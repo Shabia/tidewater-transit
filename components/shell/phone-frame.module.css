@@ -1,0 +1,57 @@
+.phone {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-background);
+}
+
+.statusBar,
+.controls {
+  display: none;
+}
+
+/* Big enough for the frame. A phone on its side is wide but too short, so it stays full screen. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: calc(var(--space) * 2);
+    background: var(--color-page);
+  }
+
+  .phone {
+    box-sizing: content-box;
+    flex: none;
+    width: 390px;
+    height: 800px;
+    border: 10px solid var(--color-frame);
+    border-radius: 48px;
+  }
+
+  .statusBar {
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    padding: var(--space) calc(var(--space) * 3) calc(var(--space) / 2);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-on-primary);
+    background: var(--color-primary-dark);
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: var(--space);
+  }
+
+  .message {
+    min-height: 1.5em;
+    margin: 0;
+  }
+}

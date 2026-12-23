@@ -1,6 +1,6 @@
 # Stage 1: plan
 
-Status: waiting for approval. No app code has been written.
+Status: approved on 2026-12-23, including the six decisions below.
 
 ## Brief fields
 
@@ -63,9 +63,9 @@ Confirmations use `Snackbar` throughout.
 
 The main blue on white is 4.6 to 1, which passes.
 
-## Decisions to approve
+## Decisions
 
-Each has a proposed answer. Approving the plan approves these too.
+All six proposed answers were approved with the plan.
 
 1. **Ticket lines.** In the reference, buying from a journey always prices the first journey after 07:40. For 35 of the 90 stop pairs, that can sell a ticket for different lines from the journey chosen. *Proposed:* use the lines of the journey chosen. Buying from the Tickets tab still uses the first journey.
 2. **Tab memory.** The reference resets Plan each time it's opened. The brief says each tab remembers its place. *Proposed:* follow the brief.
