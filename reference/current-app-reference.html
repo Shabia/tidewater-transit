@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Tidewater current app</title>
+<meta name="claude:search" content="A clickable mock-up of a transit app as it works today, shown in a phone frame. Four tabs, Home, Plan, Tickets and Account, let a person plan a journey, buy a ticket, save trips and read a network status page. Notes beside it say what comes from the brief and what is assumed. Also a baseline prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#e8e6e2,#0b0c0e);--p:light-dark(#36618e,#a0cafd);--onp:light-dark(#fff,#003258);--pc:light-dark(#d1e4ff,#194975);--onpc:light-dark(#001d36,#d1e4ff);--s:light-dark(#f9f9fc,#111418);--c:light-dark(#edeef2,#1d2024);--ch:light-dark(#e2e3e8,#2b2e33);--ink:light-dark(#191c20,#e3e3e8);--v:light-dark(#43474e,#c3c7cf);--o:light-dark(#73777f,#8d9199);--ov:light-dark(#c3c7cf,#43474e);--err:light-dark(#ba1a1a,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:28px 48px;padding:24px 16px 48px}
+.phone{position:relative;flex:none;width:min(392px,100%);height:800px;background:var(--s);border:9px solid #1a1b1e;border-radius:46px;overflow:hidden;display:flex;flex-direction:column}
+.sb{display:flex;justify-content:space-between;padding:10px 26px 4px;font-size:14px;font-weight:500}
+.bar{display:flex;align-items:center;gap:4px;min-height:64px;padding:4px 8px 4px 16px}.bar h1{flex:1;font-size:22px;line-height:28px;font-weight:400}.bar h1:focus{outline:none}
+.ib{flex:none;width:48px;height:48px;border:0;border-radius:24px;background:none;display:grid;place-items:center;color:var(--v)}.bar .ib:first-child{margin-left:-12px}
+svg{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+#scr{flex:1;overflow-y:auto;padding:4px 16px 24px}
+nav{display:flex;background:var(--c);padding:12px 8px 16px}
+nav button{flex:1;border:0;background:none;font-size:12px;line-height:16px;font-weight:500;color:var(--v);display:grid;justify-items:center;gap:4px;padding:0}
+nav i{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+nav [aria-current]{color:var(--ink);font-weight:700}nav [aria-current] i{background:var(--pc);color:var(--onpc)}
+.card{display:block;width:100%;text-align:left;border:0;background:var(--c);border-radius:12px;padding:16px;margin-top:8px}
+h2.h{font-size:16px;line-height:24px;font-weight:500;margin:22px 0 4px}
+.b{font-size:16px;font-weight:500;display:block}.m{font-size:14px;line-height:20px;color:var(--v);display:block}
+.row{display:flex;align-items:center;gap:14px}.row>span:nth-child(2),.gr{flex:1}
+.li{width:100%;min-height:64px;border:0;background:none;text-align:left;padding:10px 0;border-bottom:1px solid var(--ov);color:var(--ink)}.li svg{color:var(--v)}
+.btn{min-height:48px;border-radius:24px;border:0;padding:0 24px;font-weight:500;font-size:15px;background:var(--p);color:var(--onp);width:100%;margin-top:12px}
+.btn.t{background:var(--pc);color:var(--onpc)}.btn.o{background:none;border:1px solid var(--o);color:var(--p)}
+.f{display:block;margin-top:12px;font-size:12px;color:var(--v)}
+.f select,.f input{display:block;width:100%;height:56px;margin-top:4px;padding:0 14px;font-size:16px;color:var(--ink);background:var(--s);border:1px solid var(--o);border-radius:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;border:1px solid var(--o);border-radius:22px;overflow:hidden;margin-top:12px}.seg button{flex:1;min-height:44px;border:0;background:none;font-size:14px;font-weight:500}.seg button+button{border-left:1px solid var(--o)}.seg [aria-pressed=true]{background:var(--pc);color:var(--onpc)}
+.ch{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;padding:2px 10px 2px 6px;border-radius:8px;background:var(--ch);margin:8px 6px 0 0}.ch svg{width:16px;height:16px}
+.lk{border:0;background:none;color:var(--p);font-weight:500;min-height:48px;padding:0 12px}.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qk button{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 14px 0 10px;border:1px solid var(--o);border-radius:8px;background:none;font-weight:500;font-size:14px;text-align:left}.qk svg{width:18px;height:18px;color:var(--p)}
+.big{font-size:22px;line-height:28px}.err{color:var(--err);font-size:14px;margin-top:10px}
+.leg{border-left:4px solid var(--p);margin:14px 0 14px 6px;padding:0 0 0 18px}.leg p+p{margin-top:12px}
+.rad{display:flex;gap:14px;align-items:center;min-height:56px;padding:8px 0;border-bottom:1px solid var(--ov);cursor:pointer}.rad input{width:20px;height:20px;accent-color:var(--p);margin:0}.rad .gr{display:block}
+.code{background:#fff;border-radius:12px;padding:20px;margin:12px auto;width:220px}.code svg{width:180px;height:180px;fill:#111}
+#snack{position:absolute;left:14px;right:14px;bottom:100px;background:light-dark(#2e3135,#e3e3e8);color:light-dark(#f0f0f4,#2e3135);border-radius:4px;padding:6px 8px 6px 16px;min-height:48px;display:flex;align-items:center;gap:8px;font-size:14px}#snack:empty{display:none}
+#snack span{flex:1}#snack button{border:0;background:none;min-height:40px;font-weight:500;color:light-dark(#a0cafd,#36618e)}
+</style>
+<div class="wrap">
+<main class="phone" aria-label="Tidewater Transit app mock-up">
+<div class="sb" aria-hidden="true"><span>07:40</span><span>5G</span></div>
+<div class="bar" id="bar"></div><div id="scr"></div><div id="snack" role="status"></div><nav id="nav" aria-label="App tabs"></nav>
+</main>
+<style>
+.notes{flex:1 1 320px;max-width:460px;padding-top:6px}.notes h2{font-size:28px;line-height:1.15;font-weight:700}.notes h3{font-size:18px;margin-top:22px}.notes ul{padding-left:20px;margin-top:6px}.notes li{margin-top:6px}.notes p{margin-top:8px}
+.notes button{margin-top:22px;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--o);background:none;font-weight:500}
+</style>
+<aside class="notes">
+<h2>The app as it is today</h2>
+<p>It's 07:40 on a weekday. Tap around the phone. It has no disruption feature.</p>
+<h3>See the problem</h3>
+<ul><li>On Home, the Home to work trip looks normal.</li><li>Open Network status and find Coast Line in the full list. It's delayed.</li><li>Nothing told you, and nothing offers another way to travel.</li></ul>
+<h3>From the brief and research</h3>
+<ul><li>Home, Plan, Tickets and Account tabs</li><li>Planning a journey, buying tickets and saving favourite trips</li><li>Recently planned trips</li><li>A status page that lists the whole network</li><li>Notifications set to push, in app only or off, with offers mixed in</li><li>Monthly passes, and refunds handled outside the app</li></ul>
+<h3>Assumed, so check before relying on it</h3>
+<ul><li>The layout and look of every screen, built on Material 3</li><li>All stops, lines, times, prices and names</li><li>Which lines each ticket covers</li><li>Where saved trips appear: Home, Plan and Account</li><li>That the network status page sits inside the app</li><li>Personal details, payment card and help screens</li></ul>
+<button type="button" id="reset">Reset the mock-up</button>
+</aside></div>
+<script>{
+const P={home:"M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z",plan:"M21.71 11.29l-9-9a.996.996 0 0 0-1.41 0l-9 9a.996.996 0 0 0 0 1.41l9 9c.39.39 1.02.39 1.41 0l9-9a.996.996 0 0 0 0-1.41zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z",tickets:"M22 10V6a2 2 0 0 0-2-2H4c-1.1 0-1.99.89-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-9 7.5h-2v-2h2v2zm0-4.5h-2v-2h2v2zm0-4.5h-2v-2h2v2z",account:"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",back:"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",star:"M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",staro:"M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z",swap:"M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z",go:"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",rail:"M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",bus:"M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z",bell:"M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",card:"M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z",info:"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z",bin:"M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`,$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),NOW=460,hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0"),gbp=n=>"£"+n.toFixed(2);
+const L=[["Coast Line","rail",["Northquay","Fenwick Park","Eastgate","Harbour Central","Saltmarsh","Cliff End"],[6,5,7,8,6],15,2],["Valley Line","rail",["Millbrook","Stonebridge","University","Harbour Central","Riverside"],[7,5,6,4],20,5],["Bus 12","bus",["Fenwick Park","University","Stonebridge"],[11,9],12,3],["Bus 40","bus",["Saltmarsh","Riverside","Harbour Central","Eastgate"],[9,8,9],15,7]];
+const STOPS=[...new Set(L.flatMap(l=>l[2]))].sort(),kind=n=>L.find(l=>l[0]===n)[1];
+const leg=(l,a,b,T)=>{const i=l[2].indexOf(a),j=l[2].indexOf(b),sum=(x,y)=>l[3].slice(Math.min(x,y),Math.max(x,y)).reduce((p,q)=>p+q,0),base=300+l[5]+(j>i?sum(0,i):sum(i,l[2].length-1)+4),d=base+Math.max(0,Math.ceil((T-base)/l[4]))*l[4];return d>1435?null:{l:l[0],a,b,d,e:d+sum(i,j),n:Math.abs(i-j)}};
+const find=(f,t,T)=>{const out=[],has=(l,s)=>l[2].includes(s);
+  const run=fn=>{let x=T;for(let k=0;k<4;k++){const j=fn(x);if(!j||j.includes(null))break;out.push({f,t,legs:j,d:j[0].d,e:j[j.length-1].e});x=j[0].d+1}};
+  for(const a of L)if(has(a,f)){if(has(a,t)){run(x=>[leg(a,f,t,x)]);continue}
+    for(const b of L)if(b!==a&&has(b,t))for(const m of a[2])if(m!==f&&m!==t&&has(b,m)&&!has(b,f))run(x=>{const p=leg(a,f,m,x);return p&&[p,leg(b,m,t,p.e+4)]})}
+  return out.filter((j,i)=>!out.some((k,n)=>n!==i&&k.d>=j.d&&k.e<=j.e&&(k.d>j.d||k.e<j.e||n<i))).sort((a,b)=>a.d-b.d).slice(0,6)};
+const START=()=>({tab:"home",st:{home:[["home"]],plan:[["plan"]],tickets:[["tickets"]],account:[["account"]]},saved:[{id:1,n:"Home to work",f:"Northquay",t:"Harbour Central"},{id:2,n:"School run",f:"Northquay",t:"Fenwick Park"}],recent:[{f:"Harbour Central",t:"University"}],tix:[{id:1,k:"Monthly pass",r:"Coast Line",v:"Valid on Coast Line",x:"Renews in 12 days",on:true}],nt:"push",form:{f:"Northquay",t:"Harbour Central",day:"Today",time:"07:40"},buy:{f:"Northquay",t:"Harbour Central",k:0},id:10});
+let S,undo=null,timer;const KEY="tidewater-current-1",keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const li=(i,t,m,a,x="")=>`<button class="li row" data-a="${a}" ${x}>${ic(i)}<span><span class="b">${t}</span>${m?`<span class="m">${m}</span>`:""}</span>${ic("go")}</button>`;
+const opts=v=>STOPS.map(s=>`<option${s===v?" selected":""}>${s}</option>`).join(""),chips=j=>j.legs.map(l=>`<span class="ch">${ic(kind(l.l))}${l.l}</span>`).join("");
+const jc=(j,x)=>`<button class="card" data-a="detail" data-i="${x}"><span class="row"><span class="big gr">${hm(j.d)} to ${hm(j.e)}</span><span class="m">${j.e-j.d} min</span></span>${chips(j)}<span class="m" style="margin-top:8px">${j.legs.length>1?"1 change at "+j.legs[0].b:"Direct"}</span></button>`;
+const isS=(f,t)=>S.saved.find(s=>s.f===f&&s.t===t),TK=j=>{const n=j.legs.map(l=>l.l),a=n.join(" and "),p=2.4+.2*j.legs.reduce((q,l)=>q+l.n,0);return[["Single",p,"Valid for one journey on "+a],["Day ticket",7.2,"Valid all day on "+a],["Monthly pass",84*n.length,"Valid for one month on "+a]]};
+let list=[];
+const V={
+home:()=>["Good morning, Sam",`<div class="row" style="margin-top:12px"><h2 class="h gr" style="margin:0">Saved trips</h2>${S.saved.length?`<button class="lk" data-a="push" data-v="saved">Edit</button>`:""}</div>${S.saved.map(s=>{const j=find(s.f,s.t,NOW).slice(0,3);return`<button class="card" data-a="trip" data-f="${s.f}" data-t="${s.t}"><span class="b">${esc(s.n)}</span><span class="m">${s.f} to ${s.t}</span><span class="m" style="margin-top:10px">Next departures</span><span class="big">${j.map(x=>hm(x.d)).join(" &nbsp; ")}</span></button>`}).join("")||`<p class="m">No saved trips yet. Plan a journey, then tap the star to save it.</p>`}
+<button class="btn t" data-a="tab" data-t="plan">Plan a journey</button>
+${S.recent.length?`<h2 class="h">Recently planned</h2>${S.recent.map(r=>li("plan",r.f+" to "+r.t,"","trip",`data-f="${r.f}" data-t="${r.t}"`)).join("")}`:""}
+<h2 class="h">Travel information</h2>${li("info","Network status","All lines and routes","push","data-v=status")}`],
+plan:()=>["Plan a journey",`${S.saved.length?`<h2 class="h" style="margin-top:4px">Saved trips</h2><div class="qk">${S.saved.map(s=>`<button data-a="trip" data-f="${s.f}" data-t="${s.t}">${ic("star")}<span>${esc(s.n)}</span></button>`).join("")}</div><h2 class="h">New journey</h2>`:""}<label class="f">From<select id="pf">${opts(S.form.f)}</select></label><label class="f">To<select id="pt">${opts(S.form.t)}</select></label>
+<button class="btn o" data-a="swap">Swap from and to</button><div class="two"><label class="f">Day<select id="pd">${["Today","Tomorrow"].map(d=>`<option${d===S.form.day?" selected":""}>${d}</option>`).join("")}</select></label><label class="f">Leave after<input type="time" id="ph" value="${S.form.time}"></label></div><p class="err" id="perr" role="alert"></p><button class="btn" data-a="search">Find journeys</button>`],
+results:q=>{const[h,m]=q.time.split(":").map(Number);let T=h*60+m;if(q.day==="Today")T=Math.max(T,NOW);list=find(q.f,q.t,T);const s=isS(q.f,q.t);
+return["Journeys",`<div class="row"><span class="gr"><span class="b">${q.f} to ${q.t}</span><span class="m">${q.day}, leaving after ${hm(T)}</span></span><button class="ib" data-a="star" data-f="${q.f}" data-t="${q.t}" aria-pressed="${!!s}" aria-label="${s?"Remove saved trip":"Save this trip"}">${ic(s?"star":"staro")}</button></div>${list.map(jc).join("")||`<p class="m" style="margin-top:16px">No more journeys that day. Try an earlier time or tomorrow.</p>`}`]},
+detail:j=>{const s=isS(j.f,j.t);return["Journey details",`<span class="big">${hm(j.d)} to ${hm(j.e)}</span><span class="m">${j.f} to ${j.t}, ${j.e-j.d} min</span>${j.legs.map((l,i)=>`${i?`<p class="m">Change at ${l.a}. ${l.d-j.legs[i-1].e} min to connect.</p>`:""}<div class="leg"><p><span class="b">${hm(l.d)} ${l.a}</span></p><p><span class="ch" style="margin-top:0">${ic(kind(l.l))}${l.l}</span><span class="m">${l.n} stop${l.n>1?"s":""}, ${l.e-l.d} min</span></p><p><span class="b">${hm(l.e)} ${l.b}</span></p></div>`).join("")}<button class="btn" data-a="buyj">Buy a ticket</button><button class="btn o" data-a="star" data-f="${j.f}" data-t="${j.t}">${s?"Remove saved trip":"Save this trip"}</button>`]},
+tickets:()=>["Tickets",`${S.tix.map(t=>`<button class="card" data-a="push" data-v="ticket" data-i="${t.id}"><span class="b">${t.k}</span><span class="m">${t.r}</span><span class="m">${t.on?t.x:"Not used yet"}</span></button>`).join("")}<button class="btn" data-a="push" data-v="buy">Buy a ticket</button>`],
+buy:()=>{const b=S.buy,j=b.f!==b.t&&find(b.f,b.t,NOW)[0];return["Buy a ticket",`<label class="f">From<select id="bf">${opts(b.f)}</select></label><label class="f">To<select id="bt">${opts(b.t)}</select></label>${j?`<h2 class="h">Ticket type</h2>${TK(j).map((k,i)=>`<label class="rad"><input type="radio" name="k" id="k${i}" value="${i}"${i===b.k?" checked":""}><span class="gr"><span class="b">${k[0]}</span><span class="m">${k[2]}</span></span><span class="b">${gbp(k[1])}</span></label>`).join("")}<button class="btn" data-a="push" data-v="pay">Continue</button>`:`<p class="err" role="alert">Choose two different stops.</p>`}`]},
+pay:()=>{const b=S.buy,k=TK(find(b.f,b.t,NOW)[0])[b.k];return["Check and pay",`<div class="card"><span class="b">${k[0]}</span><span class="m">${b.f} to ${b.t}</span><span class="m">${k[2]}</span><span class="big" style="display:block;margin-top:12px">${gbp(k[1])}</span></div><h2 class="h">Pay with</h2><div class="li row">${ic("card")}<span><span class="b">Card ending 4242</span><span class="m">Sample card</span></span></div><button class="btn" data-a="pay">Pay ${gbp(k[1])}</button>`]},
+ticket:i=>{const t=S.tix.find(x=>x.id==i);if(!t)return["Ticket",`<p>This ticket isn't available.</p>`];let r=t.id*7919+17,d="";for(let y=0;y<15;y++)for(let x=0;x<15;x++){r=(r*1103515245+12345)%2147483648;const c=(x<4||x>10)&&(y<4)||(x<4&&y>10);if(c?((x%11===0||x%11===3||y%11===0||y%11===3)):r/2147483648>.5)d+=`M${x} ${y}h1v1h-1z`}
+return[t.k,`${t.on?`<div class="code"><svg viewBox="0 0 15 15" role="img" aria-label="Sample ticket code"><path d="${d}"/></svg></div><p class="m" style="text-align:center">Sample code. Show this when asked.</p>`:`<div class="card"><span class="b">Not used yet</span><span class="m">Activate it just before you travel.</span></div><button class="btn" data-a="act" data-i="${t.id}">Activate ticket</button>`}<h2 class="h">${t.r}</h2><p class="m">${t.v}</p><p class="m">${t.x}</p>`]},
+account:()=>["Account",`${li("account","Personal details","Sam Taylor","push","data-v=me")}${li("star","Saved trips",S.saved.length+" saved","push","data-v=saved")}${li("bell","Notifications",{push:"Push",app:"In app only",off:"Off"}[S.nt],"push","data-v=notif")}${li("card","Payment card","Card ending 4242","push","data-v=cardv")}${li("info","Help and contact","","push","data-v=help")}`],
+notif:()=>["Notifications",`<p class="m">One setting for every message from Tidewater, including offers and news.</p>${[["push","Push","Shown on your phone and in the app"],["app","In app only","Shown when you open the app"],["off","Off","No messages"]].map(o=>`<label class="rad"><input type="radio" name="nt" id="n-${o[0]}" value="${o[0]}"${S.nt===o[0]?" checked":""}><span class="gr"><span class="b">${o[1]}</span><span class="m">${o[2]}</span></span></label>`).join("")}`],
+saved:()=>["Saved trips",S.saved.map(s=>`<div class="li row"><span class="gr"><label class="f" style="margin:0">Name<input id="s-${s.id}" data-id="${s.id}" maxlength="30" value="${esc(s.n)}"></label><span class="m" style="margin-top:4px">${s.f} to ${s.t}</span></span><button class="ib" data-a="star" data-f="${s.f}" data-t="${s.t}" aria-label="Delete ${esc(s.n)}">${ic("bin")}</button></div>`).join("")||`<p class="m">No saved trips yet. Plan a journey, then tap the star to save it.</p>`],
+me:()=>["Personal details",`<div class="li"><span class="m">Name</span><span class="b">Sam Taylor</span></div><div class="li"><span class="m">Email</span><span class="b">sam@example.com</span></div><p class="m" style="margin-top:12px">Sample details.</p>`],
+cardv:()=>["Payment card",`<div class="li row">${ic("card")}<span><span class="b">Card ending 4242</span><span class="m">Sample card, used for ticket purchases</span></span></div>`],
+help:()=>["Help and contact",`<h2 class="h">Contact support</h2><p>Call or message the support team about your journey.</p><h2 class="h">Refunds</h2><p>Refunds are handled by the ticketing team on a separate website.</p><h2 class="h">Delays</h2><p>Check Network status for all lines and routes.</p><button class="btn t" data-a="push" data-v="status">Open network status</button>`],
+status:()=>["Network status",`<p class="m">All lines and routes</p>${[["Airport Line","rail"],["Bus 3","bus","Diversion. Roadworks."],["Bus 7","bus"],["Bus 12","bus"],["Bus 18","bus"],["Bus 21","bus","Some journeys cancelled. Staff shortage."],["Bus 33","bus"],["Bus 40","bus"],["Bus 52","bus"],["Coast Line","rail","Delays. Signal failure."],["Hill Line","rail"],["Night bus N3","bus"],["Night bus N8","bus"],["Valley Line","rail"]].map(x=>`<div class="li row">${ic(x[1])}<span><span class="b">${x[0]}</span><span class="m"${x[2]?` style="color:var(--err)"`:""}>${x[2]||"Good service"}</span></span></div>`).join("")}`]
+};
+const draw=nav=>{const st=S.st[S.tab],[v,a]=st[st.length-1],[t,h]=V[v](a);
+  $("bar").innerHTML=(st.length>1?`<button class="ib" data-a="back" aria-label="Back">${ic("back")}</button>`:"")+`<h1 tabindex="-1">${t}</h1>`;$("scr").innerHTML=h;
+  $("nav").innerHTML=["home","plan","tickets","account"].map(n=>`<button data-a="tab" data-t="${n}"${n===S.tab?' aria-current="page"':""}><i>${ic(n)}</i>${n[0].toUpperCase()+n.slice(1)}</button>`).join("");
+  if(nav){$("snack").innerHTML="";$("scr").scrollTop=0;$("bar").querySelector("h1").focus({preventScroll:true})}keep()};
+const push=(v,a)=>{S.st[S.tab].push([v,a]);draw(1)};
+const snack=(m,u)=>{undo=u||null;$("snack").innerHTML=`<span>${esc(m)}</span>${u?`<button data-a="undo">Undo</button>`:""}`;clearTimeout(timer);timer=setTimeout(()=>{$("snack").innerHTML="";undo=null},6000)};
+const top=()=>S.st[S.tab][S.st[S.tab].length-1];
+const A={
+tab:d=>{if(S.tab===d.t||d.t==="plan")S.st[d.t]=[[d.t]];S.tab=d.t;draw(1)},back:()=>{S.st[S.tab].pop();draw(1)},push:d=>push(d.v,d.i),
+trip:d=>push("results",{f:d.f,t:d.t,day:"Today",time:"07:40"}),
+swap:()=>{const f=S.form;[f.f,f.t]=[f.t,f.f];draw()},
+search:()=>{const f=S.form;if(f.f===f.t){$("perr").textContent="Choose two different stops.";return}if(!f.time){$("perr").textContent="Choose a time.";return}push("results",{...f})},
+detail:d=>{const j=list[d.i];S.recent=[{f:j.f,t:j.t},...S.recent.filter(r=>r.f!==j.f||r.t!==j.t)].slice(0,3);push("detail",j)},
+star:d=>{const s=isS(d.f,d.t),old=S.saved.slice();if(s)S.saved=S.saved.filter(x=>x!==s);else S.saved.push({id:++S.id,n:d.f+" to "+d.t,f:d.f,t:d.t});draw();snack(s?"Saved trip removed":"Trip saved",()=>{S.saved=old;draw()})},
+undo:()=>{const u=undo;$("snack").innerHTML="";undo=null;if(u)u()},
+buyj:()=>{const j=top()[1];S.buy={f:j.f,t:j.t,k:0};push("buy")},
+pay:()=>{const b=S.buy,k=TK(find(b.f,b.t,NOW)[0])[b.k],id=++S.id;S.tix.unshift({id,k:k[0],r:b.f+" to "+b.t,v:k[2],x:["One journey today","Until the end of today","Renews in one month"][b.k],on:b.k===2});S.tab="tickets";S.st.tickets=[["tickets"],["ticket",id]];S.st.plan=[["plan"]];S.st.home=[["home"]];draw(1);snack("Ticket bought")},
+act:d=>{S.tix.find(t=>t.id==d.i).on=true;draw();snack("Ticket activated")}
+};
+document.querySelector(".phone").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset)});
+$("scr").addEventListener("change",e=>{const t=e.target,m={pf:"f",pt:"t",pd:"day",ph:"time"}[t.id];if(m)S.form[m]=t.value;else if(t.id==="bf"||t.id==="bt"){S.buy[t.id==="bf"?"f":"t"]=t.value;draw();$(t.id).focus()}else if(t.name==="k")S.buy.k=+t.value;else if(t.name==="nt"){S.nt=t.value;snack("Notification setting saved")}else if(t.dataset.id){const s=S.saved.find(x=>x.id==t.dataset.id);s.n=t.value.trim()||s.f+" to "+s.t;t.value=s.n;snack("Name saved")}keep()});
+$("reset").addEventListener("click",()=>{S=START();draw(1);snack("Mock-up reset")});
+const start=d=>{S=d&&d.st?d:null;if(!S)try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.st)S=START();draw()};
+S=START();const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);
+if(hot&&hot.ready){draw();hot.ready(start)}else start(hot&&hot.data);
+}</script></body></html>
