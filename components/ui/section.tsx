@@ -22,7 +22,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 /** The padded body of a screen. */
 export function ScreenBody({ children }: { children: ReactNode }) {
   return (
-    <Stack spacing={2} sx={{ px: 2, pt: 1, pb: 3 }}>
+    <Stack spacing={2} sx={{ px: 2, pt: 2, pb: 3 }}>
       {children}
     </Stack>
   );

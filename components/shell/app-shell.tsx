@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type Dispatch } from "react";
+import { NoticeBar } from "@/components/ui/notice-bar";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { TabBar } from "@/components/ui/tab-bar";
 import {
@@ -14,7 +15,7 @@ import {
   type AppState,
   type TabId,
 } from "@/lib/app-state";
-import { screens } from "@/screens";
+import { lookUpScreen } from "@/screens";
 import { PhoneFrame } from "./phone-frame";
 import styles from "./app-shell.module.css";
 
@@ -51,6 +52,17 @@ function useSavedState(): [AppState, Dispatch<Action>] {
   return [state, dispatch];
 }
 
+const NOTICE_MS = 6000;
+
+/** Clears a confirmation after a while, unless it's one that stays. */
+function useNoticeTimer({ notice }: AppState, dispatch: Dispatch<Action>) {
+  useEffect(() => {
+    if (!notice || notice.stays) return;
+    const timer = window.setTimeout(() => dispatch({ type: "closeNotice" }), NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [notice, dispatch]);
+}
+
 /** After each move, focuses the new title and scrolls to the top or to where the person left off. */
 function useMoves(state: AppState, dispatch: Dispatch<Action>) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -65,6 +77,15 @@ function useMoves(state: AppState, dispatch: Dispatch<Action>) {
     titleRef.current?.focus({ preventScroll: true });
   }, [state.move, place]);
 
+  // Deleting, undoing and activating remove the button that was just used. Without this, focus would be lost.
+  const { notice } = state;
+  const lastNotice = useRef(notice);
+  useEffect(() => {
+    if (lastNotice.current === notice) return;
+    lastNotice.current = notice;
+    if (document.activeElement === document.body) titleRef.current?.focus({ preventScroll: true });
+  }, [notice]);
+
   // Saved on the way out, because scroll events can arrive after the screen has changed.
   const act = (action: Action) => {
     positions.current.set(place, scrollRef.current?.scrollTop ?? 0);
@@ -76,10 +97,12 @@ function useMoves(state: AppState, dispatch: Dispatch<Action>) {
 export function AppShell() {
   const [state, dispatch] = useSavedState();
   const { titleRef, scrollRef, act } = useMoves(state, dispatch);
+  useNoticeTimer(state, dispatch);
   const [message, setMessage] = useState("");
 
   const screen = currentScreen(state);
-  const { title, Body } = screens[screen.name];
+  const { title, Body, readOnly } = lookUpScreen(screen, state);
+  const { notice } = state;
   const canGoBack = currentStack(state).length > 1;
 
   const reset = () => {
@@ -91,9 +114,19 @@ export function AppShell() {
   return (
     <PhoneFrame onReset={reset} message={message}>
       <ScreenHeader title={title} titleRef={titleRef} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
-      <main ref={scrollRef} className={styles.screen}>
+      <main ref={scrollRef} className={styles.screen} tabIndex={readOnly ? 0 : undefined}>
         <Body screen={screen} state={state} dispatch={act} />
       </main>
+      <p role="status" className={styles.visuallyHidden}>
+        {notice?.text}
+      </p>
+      {notice && (
+        <NoticeBar
+          text={notice.text}
+          onUndo={notice.undo && (() => act({ type: "undoRemove" }))}
+          onClose={() => act({ type: "closeNotice" })}
+        />
+      )}
       <TabBar label="App tabs" tabs={tabs} selected={state.tab} onSelect={(tab) => act({ type: "selectTab", tab })} />
     </PhoneFrame>
   );

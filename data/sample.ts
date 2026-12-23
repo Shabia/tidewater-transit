@@ -11,3 +11,20 @@ export const savedTrips: SavedTrip[] = [
 ];
 
 export const recentTrips: RecentTrip[] = [{ from: "Harbour Central", to: "University" }];
+
+export type TicketType = "Single" | "Day ticket" | "Monthly pass";
+export type Ticket = {
+  id: number;
+  type: TicketType;
+  route: string;
+  lines: string[];
+  ends: string;
+  /** Singles and day tickets start inactive. */
+  active: boolean;
+};
+
+export const tickets: Ticket[] = [
+  { id: 1, type: "Monthly pass", route: "Coast Line", lines: ["Coast Line"], ends: "Renews in 12 days", active: true },
+];
+
+export const paymentCard = "Card ending 4242";

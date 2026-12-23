@@ -2,7 +2,7 @@
 
 A clickable web prototype of the Tidewater Transit app as it is today. It has no disruption feature, on purpose: this is the starting point for one. Everything in it is sample data.
 
-**Status:** stage 2 of 4. Home, the tabs and navigation work. The other screens aren't built yet. See [the plan](docs/stage-1-plan.md), [the brief](docs/brief.md) and [the AI log](docs/ai-log.md).
+**Status:** stage 3 of 4. Every screen is built. The final check is still to do. See [the plan](docs/stage-1-plan.md), [the brief](docs/brief.md) and [the AI log](docs/ai-log.md).
 
 ## Run it
 
@@ -22,9 +22,10 @@ The app's clock is fixed at 07:40 on a weekday. To start again, use "Reset the p
 | Folder | What's in it |
 | --- | --- |
 | `data/` | The sample network, person and trips |
-| `lib/` | Journey finding, the clock and the saved state |
+| `lib/` | Journey finding, tickets, the clock and the saved state |
 | `screens/` | One file for each screen |
 | `components/ui/` | The only place that uses Material UI, a stand-in kit |
+| `components/custom/` | The few parts the kit doesn't have, with reasons in [custom components](docs/custom-components.md) |
 | `components/shell/` | The phone frame and navigation |
 | `theme/` | Colour, type, spacing and corner radius |
 

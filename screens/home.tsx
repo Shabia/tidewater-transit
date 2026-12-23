@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { LinkList } from "@/components/ui/link-list";
 import { ScreenBody, Section } from "@/components/ui/section";
-import { Text } from "@/components/ui/text";
-import { TripCard } from "@/components/ui/trip-card";
+import { TripCard } from "@/components/ui/tap-card";
 import { findJourneys } from "@/lib/find-journeys";
 import { formatTime, NOW } from "@/lib/time";
+import { NoSavedTrips } from "./no-saved-trips";
 import type { ScreenProps } from "./types";
 
 const nextDepartures = (from: string, to: string) =>
@@ -12,7 +12,7 @@ const nextDepartures = (from: string, to: string) =>
     .slice(0, 3)
     .map((journey) => formatTime(journey.departs));
 
-export function Home({ state, dispatch }: ScreenProps) {
+export function Home({ state, dispatch }: ScreenProps<"home">) {
   const { savedTrips, recentTrips } = state;
   const openTrip = (from: string, to: string) =>
     dispatch({ type: "open", screen: { name: "results", from, to, day: "Today", time: NOW } });
@@ -43,12 +43,10 @@ export function Home({ state, dispatch }: ScreenProps) {
             onClick={() => openTrip(trip.from, trip.to)}
           />
         ))}
-        {savedTrips.length === 0 && (
-          <Text secondary>No saved trips yet. Plan a journey, then tap the star to save it.</Text>
-        )}
+        {savedTrips.length === 0 && <NoSavedTrips />}
       </Section>
 
-      <Button onClick={() => dispatch({ type: "selectTab", tab: "plan" })}>Plan a journey</Button>
+      <Button onClick={() => dispatch({ type: "selectTab", tab: "plan", fresh: true })}>Plan a journey</Button>
 
       {recentTrips.length > 0 && (
         <Section title="Recently planned">

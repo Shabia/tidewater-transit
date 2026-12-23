@@ -81,3 +81,5 @@ export const networkStatus: readonly LineStatus[] = [
   { name: "Night bus N8", mode: "bus" },
   { name: "Valley Line", mode: "rail" },
 ];
+
+export const lineMode = (name: string): Mode => lines.find((line) => line.name === name)?.mode ?? "rail";

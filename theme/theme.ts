@@ -26,9 +26,43 @@ export const theme = createTheme({
         root: { "& :focus-visible, & .Mui-focusVisible": { outlineColor: "currentColor" } },
       },
     },
-    MuiButton: { styleOverrides: { root: { minHeight: touchTarget } } },
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          minHeight: touchTarget,
+          // The kit's outlined buttons have a half-strength border, which is below 3 to 1.
+          variants: [{ props: { variant: "outlined" }, style: { borderColor: color.primary } }],
+        },
+      },
+    },
     MuiIconButton: { styleOverrides: { root: { minWidth: touchTarget, minHeight: touchTarget } } },
     MuiListItemButton: { styleOverrides: { root: { minHeight: 56 } } },
+    MuiOutlinedInput: { styleOverrides: { notchedOutline: { borderColor: color.controlBorder } } },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          variants: [
+            {
+              props: { clickable: true },
+              style: {
+                minHeight: touchTarget,
+                height: "auto",
+                borderRadius: touchTarget / 2,
+                borderColor: color.primary,
+                fontSize: "0.875rem",
+                paddingInline: spacing / 2,
+                // Long names wrap instead of being cut off.
+                "& .MuiChip-label": { whiteSpace: "normal", paddingBlock: spacing / 2, textAlign: "left" },
+              },
+            },
+          ],
+        },
+      },
+    },
+    MuiFormHelperText: { styleOverrides: { root: { fontSize: "0.875rem", marginInline: 0 } } },
+    MuiSnackbarContent: {
+      styleOverrides: { root: { flexWrap: "nowrap", "& :focus-visible, & .Mui-focusVisible": { outlineColor: "currentColor" } } },
+    },
     MuiCard: { defaultProps: { variant: "outlined" }, styleOverrides: { root: { borderColor: color.controlBorder } } },
     MuiBottomNavigation: {
       styleOverrides: { root: { height: "auto", minHeight: 64, flexShrink: 0, borderTop: `1px solid ${color.divider}` } },
