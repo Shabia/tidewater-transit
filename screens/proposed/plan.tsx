@@ -1,6 +1,6 @@
 import { isSameTrip } from "@/lib/app-state";
 import { myTrips } from "@/lib/my-trips";
-import { clockFor } from "@/lib/proposed-state";
+import { clockFor } from "@/lib/demo";
 import { Plan } from "../plan";
 import type { ProposedProps } from "../types";
 

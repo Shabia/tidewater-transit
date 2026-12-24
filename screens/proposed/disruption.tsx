@@ -102,12 +102,12 @@ export function Disruption({ screen, state, dispatch }: ProposedProps<"disruptio
 }
 
 /** Only there once a journey is picked. */
-export function SwitchBar({ state }: ProposedProps<"disruption">) {
+export function SwitchBar({ state, dispatch }: ProposedProps<"disruption">) {
   const journey = pickedJourney(state);
   if (!journey) return null;
   return (
     <ActionBar>
-      <Button kind="attention" onClick={() => {}}>
+      <Button kind="attention" onClick={() => dispatch({ type: "switchJourney" })}>
         {words.switchButton(journey)}
       </Button>
     </ActionBar>

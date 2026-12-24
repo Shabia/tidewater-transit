@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { findSituation } from "@/data/disruptions";
 import { currentScreen, initialState } from "@/lib/app-state";
-import { clockFor, initialProposed, type ProposedAction } from "@/lib/proposed-state";
+import { clockFor } from "@/lib/demo";
+import { initialProposed, type ProposedAction } from "@/lib/proposed-state";
 import { initialPrototype, makePrototypeReducer, type Prototype as PrototypeState, type Version } from "@/lib/prototype";
 import { loadCurrent, loadProposed, loadVersion, saveApp, saveVersion } from "@/lib/saved-state";
 import { NOW } from "@/lib/time";

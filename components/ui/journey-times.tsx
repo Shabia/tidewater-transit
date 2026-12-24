@@ -3,8 +3,8 @@ import MuiCard from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import type { Mode } from "@/data/network";
-import { Icon } from "./icon";
 import { Pill } from "./pill";
+import { ServiceName } from "./service-name";
 import { StepFree } from "./step-free";
 
 export type JourneyTimesProps = {
@@ -38,12 +38,7 @@ export function JourneyTimes({ mode, service, label, stepFree, leaves, length, a
     <Box component="span" sx={{ flex: 1, minWidth: 0, ...column, gap: 0.25 }}>
       <Box component="span" sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 1 }}>
         <Box component="span" sx={{ flex: 1, minWidth: "min-content", display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 1, rowGap: 0.25 }}>
-          <Box component="span" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 0.625, minHeight: 26, "& svg": { color: "primary.main", fontSize: "1.25rem" } }}>
-            <Icon name={mode} />
-            <Typography component="span" sx={{ fontWeight: 500 }}>
-              {service}
-            </Typography>
-          </Box>
+          <ServiceName mode={mode}>{service}</ServiceName>
           {label}
         </Box>
         <StepFree confirmed={stepFree} />

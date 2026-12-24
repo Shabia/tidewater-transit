@@ -4,7 +4,7 @@ import { Group } from "@/components/ui/layout";
 import { Text } from "@/components/ui/text";
 import { Toggle } from "@/components/ui/toggle";
 import { findSituation, situations } from "@/data/disruptions";
-import { hasNextStep, hasTwoTrips, type Demo, type LockStyle, type PhoneView } from "@/lib/proposed-state";
+import { hasNextStep, hasTwoTrips, type Demo, type LockStyle, type PhoneView } from "@/lib/demo";
 
 const views: { id: PhoneView; title: string }[] = [
   { id: "app", title: "App" },

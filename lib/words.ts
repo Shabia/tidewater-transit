@@ -1,11 +1,13 @@
 import type { Mode } from "@/data/network";
-import type { DisruptedTrip, OfferedJourney } from "./disruptions";
+import { stayOnTrain, type DisruptedTrip, type OfferedJourney } from "./disruptions";
+import type { SwitchedJourney, TripNow } from "./my-trips";
 import { formatPrice } from "./tickets";
 import { formatTime } from "./time";
 
 /** The words about disruptions that have something from the data in them. They come from the brief, so change them there first. */
 
 const vehicle = (mode: Mode) => (mode === "bus" ? "bus" : "train");
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const late = (minutes: number) => `${minutes} min late`;
 
 export const NO_OTHER_WAY = "No alternative routes available";
@@ -19,7 +21,7 @@ export const tripsDisrupted = (count: number) => `${count} of your trips are dis
 const trainTime = ({ train }: Pick<Trip, "train">) => formatTime(train.departs);
 export const cardLate = (trip: Trip) => `${trainTime(trip)}, ${late(trip.update.notInRecord.minutesLate)}`;
 export const trainLate = (trip: Trip) => `${trainTime(trip)} is ${late(trip.update.notInRecord.minutesLate)}`;
-export const yourTrain = (trip: Pick<Trip, "train">) => `Your ${trainTime(trip)} ${vehicle(trip.train.mode)}`;
+export const yourTrain = ({ train }: Pick<Trip, "train">) => `Your ${vehicleAt(train)}`;
 export const issued = ({ update: { notInRecord } }: Trip) => `${notInRecord.issuedBy}, updated ${formatTime(notInRecord.updatedAt)}`;
 
 type Times = { departs: number; arrives: number; minutesLate: number };
@@ -33,14 +35,32 @@ export const times = ({ departs, arrives, minutesLate }: Times) => ({
 type Ways = Pick<OfferedJourney, "ticket" | "departs" | "mode">;
 export const ticketWords = ({ ticket }: Pick<Ways, "ticket">) => (ticket.valid ? "Ticket valid" : `New ticket ${formatPrice(ticket.price)}`);
 export const switchButton = ({ ticket, departs, mode }: Ways) =>
-  ticket.valid ? `Switch to the ${formatTime(departs)} ${vehicle(mode)}` : `Buy ${formatPrice(ticket.price)} ticket and switch`;
+  ticket.valid ? `Switch to the ${vehicleAt({ departs, mode })}` : `Buy ${formatPrice(ticket.price)} ticket and switch`;
+
+export const payButton = (price: number) => `Pay ${formatPrice(price)} and switch`;
+
+/** "07:50 bus" */
+const vehicleAt = ({ departs, mode }: Pick<OfferedJourney, "departs" | "mode">) => `${formatTime(departs)} ${vehicle(mode)}`;
+/** "07:50 replacement bus", or "07:45 Bus 7" */
+export const serviceAt = ({ departs, service, replacement }: SwitchedJourney) =>
+  `${formatTime(departs)} ${replacement ? lowerFirst(service) : service}`;
+export const arrive = ({ arrives, minutesLate }: Pick<Times, "arrives" | "minutesLate">) => `Arrive ${formatTime(arrives)} - ${late(minutesLate)}`;
+
+export const switchedTo = (journey: SwitchedJourney) =>
+  journey.paid ? `Ticket bought. You’ve switched to the ${serviceAt(journey)} for today` : `You’ve switched to the ${vehicleAt(journey)} for today`;
+export const yourJourney = (journey: SwitchedJourney) => `Your journey: ${vehicleAt(journey)}`;
+export const stillHaveTicket = ({ service }: SwitchedJourney) => `You’ll still have your ${service} ticket.`;
+
+export const originalTrain = ({ train }: Pick<Trip, "train">) => `${formatTime(train.departs)} ${train.line} ${vehicle(train.mode)}`;
+export const originalArrival = (trip: TripNow) => arrive(stayOnTrain(trip));
+/** The name of a Switch back button, which says what it goes back to. */
+export const switchBackTo = ({ train }: Pick<Trip, "train">) => `Switch back to the ${vehicleAt(train)}`;
+export const switchedBack = ({ train }: Pick<Trip, "train">) => `You’ve switched back to the ${vehicleAt(train)}`;
 
 export const notStepFree = (count: number) =>
   count === 1 ? "There is 1 other journey, but it may not be step free." : `There are ${count} other journeys, but they may not be step free.`;
 
 export const stepFreeWords = (stepFree: boolean) => (stepFree ? "Step free" : "Step free not confirmed");
-
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Everything about a journey in one go, for the radio button's name. */
 export function journeyForScreenReaders(journey: OfferedJourney) {

@@ -1,19 +1,30 @@
-import { findSituation, phaseClocks, valleyDayTicket, type Phase, type SituationId } from "@/data/disruptions";
-import { currentScreen, currentStack, initialState, moveTo, reducer, setStack, type Action, type AppState, type Screen } from "./app-state";
+import { findSituation, valleyDayTicket, type SituationId } from "@/data/disruptions";
+import type { Ticket } from "@/data/sample";
+import {
+  currentScreen,
+  currentStack,
+  initialState,
+  moveTo,
+  nextId,
+  reducer,
+  routeName,
+  setStack,
+  type Action,
+  type AppState,
+  type Screen,
+} from "./app-state";
+import { hasNextStep, type Demo, type LockStyle, type PhoneView } from "./demo";
+import type { Switch } from "./disruptions";
+import { findOffer, findTrip, pickedJourney } from "./my-trips";
 import { initialSettings, type Settings } from "./settings";
-
-export const phoneViews = ["app", "lockScreen", "homeScreen"] as const;
-export type PhoneView = (typeof phoneViews)[number];
-export const lockStyles = ["iphone", "android"] as const;
-export type LockStyle = (typeof lockStyles)[number];
-
-/** What the demo controls have been set to. */
-export type Demo = { situation: SituationId; phase: Phase; view: PhoneView; lockStyle: LockStyle };
+import { singleFor } from "./tickets";
 
 /** The app's own state, plus what only the proposed update has. */
 export type ProposedState = AppState & {
   demo: Demo;
   settings: Settings;
+  /** What they've switched to today, by trip. The saved trips themselves never change. */
+  switches: Record<string, Switch>;
   /** Something to read out without moving focus. Each new object is read, even if its words are the same. */
   say: { text: string } | null;
 };
@@ -28,7 +39,11 @@ type OwnAction =
   /** Opens the page about one of the trips that's disrupted. */
   | { type: "openTrip"; tripId: string }
   | { type: "pickJourney"; journeyId: string }
-  | { type: "showAllJourneys" };
+  | { type: "showAllJourneys" }
+  /** Switches to the journey that's picked, or opens Check and pay if it needs a ticket. */
+  | { type: "switchJourney" }
+  | { type: "payAndSwitch" }
+  | { type: "switchBack"; tripId: string };
 export type ProposedAction = Action | OwnAction;
 
 const ownActions: Record<OwnAction["type"], true> = {
@@ -40,6 +55,9 @@ const ownActions: Record<OwnAction["type"], true> = {
   openTrip: true,
   pickJourney: true,
   showAllJourneys: true,
+  switchJourney: true,
+  payAndSwitch: true,
+  switchBack: true,
 };
 /** Whether the current version can do this too. */
 export const isAppAction = (action: ProposedAction): action is Action => !Object.hasOwn(ownActions, action.type);
@@ -48,14 +66,9 @@ export const initialProposed: ProposedState = {
   ...initialState,
   demo: { situation: "one", phase: "start", view: "app", lockStyle: "iphone" },
   settings: initialSettings,
+  switches: {},
   say: null,
 };
-
-/** The only situation where something happens next. */
-export const hasNextStep = ({ situation }: Demo) => situation === "one";
-export const hasTwoTrips = ({ situation }: Demo) => findSituation(situation).trips.length > 1;
-
-export const clockFor = ({ situation, phase }: Demo) => phaseClocks[phase] ?? findSituation(situation).clock;
 
 const ticketsFor = (situation: SituationId) => {
   const usesValleyLine = findSituation(situation).trips.some(({ train }) => train.line === "Valley Line");
@@ -63,7 +76,19 @@ const ticketsFor = (situation: SituationId) => {
 };
 
 type DisruptionScreen = Extract<Screen, { name: "disruption" }>;
-const isTripPage = ({ name }: Screen) => name === "disruption";
+const tripPages: readonly Screen["name"][] = ["disruption", "yourJourney", "checkAndPay"];
+
+/** Every tab as it was before they opened a page about a disrupted trip. */
+function withoutTripPages({ stacks }: ProposedState): AppState["stacks"] {
+  const rest = (stack: Screen[]) => stack.filter(({ name }) => !tripPages.includes(name));
+  return { home: rest(stacks.home), plan: rest(stacks.plan), tickets: rest(stacks.tickets), account: rest(stacks.account) };
+}
+
+/** Opens a page about a trip, on top of whatever was in Plan. */
+function openInPlan(state: ProposedState, page: Screen): ProposedState {
+  const stacks = withoutTripPages(state);
+  return moveTo({ ...state, tab: "plan", stacks: { ...stacks, plan: [...stacks.plan, page] } }, "top");
+}
 
 /** Changes the disruption page that's open in the Plan tab. */
 function editDisruption(state: ProposedState, changes: Partial<DisruptionScreen>): ProposedState {
@@ -71,8 +96,40 @@ function editDisruption(state: ProposedState, changes: Partial<DisruptionScreen>
   return { ...state, stacks: setStack(state, "plan", state.stacks.plan.map(edit)) };
 }
 
+const switchTo = (state: ProposedState, tripId: string, journeyId: string, paid: boolean) =>
+  openInPlan(
+    { ...state, switches: { ...state.switches, [tripId]: { journeyId, phase: state.demo.phase, paid } } },
+    { name: "yourJourney", tripId },
+  );
+
+function goBack(state: ProposedState): ProposedState | null {
+  const screen = currentScreen(state);
+  const stack = currentStack(state).slice(0, -1);
+  switch (screen.name) {
+    case "disruption":
+      if (screen.from === "plan") return null;
+      return moveTo({ ...state, tab: screen.from, stacks: setStack(state, "plan", stack) }, "remembered");
+
+    case "yourJourney":
+      return moveTo({ ...state, tab: "home", stacks: setStack(state, "plan", stack) }, "remembered");
+
+    case "checkAndPay": {
+      const { tripId, journeyId } = screen;
+      const { plan } = state.stacks;
+      const isOpen = plan.some((page) => page.name === "disruption" && page.tripId === tripId);
+      const page: Screen = { name: "disruption", tripId, from: "home", picked: journeyId, showAll: false };
+      return moveTo({ ...state, tab: "plan", stacks: { ...state.stacks, tickets: stack, plan: isOpen ? plan : [...plan, page] } }, "remembered");
+    }
+
+    default:
+      return null;
+  }
+}
+
 export function proposedReducer(state: ProposedState, action: ProposedAction): ProposedState {
-  const { demo, settings, say } = state;
+  const { demo, settings, switches, say } = state;
+  /** What only the proposed update has, unchanged. */
+  const own = { demo, settings, switches, say };
   switch (action.type) {
     case "setSituation": {
       const { situation } = action;
@@ -82,6 +139,7 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
         tickets: ticketsFor(situation),
         demo: { ...initialProposed.demo, situation },
         settings,
+        switches: {},
         say: null,
       };
     }
@@ -100,10 +158,12 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
 
     case "openTrip": {
       const { tripId } = action;
-      if (!findSituation(demo.situation).trips.some(({ id }) => id === tripId)) return state;
-      const page: Screen = { name: "disruption", tripId, from: state.tab, picked: null, showAll: false };
-      const plan = [...state.stacks.plan.filter((screen) => !isTripPage(screen)), page];
-      return moveTo({ ...state, tab: "plan", stacks: setStack(state, "plan", plan) }, "top");
+      const trip = findTrip(state, tripId);
+      if (!trip) return state;
+      return openInPlan(
+        state,
+        trip.switched ? { name: "yourJourney", tripId } : { name: "disruption", tripId, from: state.tab, picked: null, showAll: false },
+      );
     }
 
     case "pickJourney":
@@ -113,22 +173,46 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       // The button goes, so focus moves to the title instead of being lost.
       return moveTo(editDisruption(state, { showAll: true }), "stay");
 
-    case "back": {
+    case "switchJourney": {
       const screen = currentScreen(state);
-      if (screen.name !== "disruption" || screen.from === "plan") return { ...reducer(state, action), demo, settings, say };
-      return moveTo({ ...state, tab: screen.from, stacks: setStack(state, "plan", currentStack(state).slice(0, -1)) }, "remembered");
+      const journey = pickedJourney(state);
+      if (screen.name !== "disruption" || !journey) return state;
+      const { tripId } = screen;
+      if (journey.ticket.valid) return switchTo(state, tripId, journey.id, false);
+      const tickets: Screen[] = [...withoutTripPages(state).tickets, { name: "checkAndPay", tripId, journeyId: journey.id }];
+      return moveTo({ ...state, tab: "tickets", stacks: setStack(state, "tickets", tickets) }, "top");
     }
+
+    case "payAndSwitch": {
+      const screen = currentScreen(state);
+      if (screen.name !== "checkAndPay") return state;
+      const { tripId, journeyId } = screen;
+      const offer = findOffer(state, tripId, journeyId);
+      if (!offer || offer.journey.ticket.valid) return state;
+      const { type, lines, ends } = singleFor(offer.journey.service, offer.journey.ticket.price);
+      const ticket: Ticket = { id: nextId(state.tickets), type, route: routeName(offer.trip), lines, ends, active: false };
+      return switchTo({ ...state, tickets: [ticket, ...state.tickets] }, tripId, journeyId, true);
+    }
+
+    case "switchBack": {
+      const { [action.tripId]: switched, ...others } = switches;
+      if (!switched) return state;
+      return moveTo({ ...state, tab: "home", stacks: { ...withoutTripPages(state), home: initialState.stacks.home }, switches: others }, "top");
+    }
+
+    case "back":
+      return goBack(state) ?? { ...reducer(state, action), ...own };
 
     case "selectTab":
       // Showing all journeys only lasts while they're on the page.
-      return { ...reducer(editDisruption(state, { showAll: false }), action), demo, settings, say };
+      return { ...reducer(editDisruption(state, { showAll: false }), action), ...own };
 
     case "reset":
-      return { ...reducer(state, action), demo: initialProposed.demo, settings: initialSettings, say: null };
+      return { ...reducer(state, action), demo: initialProposed.demo, settings: initialSettings, switches: {}, say: null };
 
     default: {
       const next = reducer(state, action);
-      return next === state ? state : { ...next, demo, settings, say };
+      return next === state ? state : { ...next, ...own };
     }
   }
 }

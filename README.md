@@ -3,7 +3,7 @@
 A clickable web prototype of the Tidewater Transit app, with two versions at one address. Everything in it is sample data.
 
 - **Current version** is the app as it is today.
-- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the alerts on Home and the page that shows other ways to travel.
+- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the alerts on Home the page that shows other ways to travel, and switching to one of them.
 
 **Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
 

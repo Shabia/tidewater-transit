@@ -10,8 +10,8 @@ import { Text } from "@/components/ui/text";
 import { findSituation } from "@/data/disruptions";
 import { isSameTrip, type Trip } from "@/lib/app-state";
 import { listRoutes, summariseRoutes } from "@/lib/disruptions";
-import { homeAlerts, myTrips, type TripNow } from "@/lib/my-trips";
-import { clockFor } from "@/lib/proposed-state";
+import { homeAlerts, journeysToday, myTrips, type SwitchedTrip, type TripNow } from "@/lib/my-trips";
+import { clockFor } from "@/lib/demo";
 import { formatTime } from "@/lib/time";
 import * as words from "@/lib/words";
 import { homeTabs, nextDepartures } from "../home";
@@ -24,11 +24,29 @@ type TripProps = Pick<HomeProps, "dispatch"> & { trip: TripNow };
 function OtherWays({ trip, dispatch }: TripProps) {
   if (!trip.hasOtherWays) return <Text bold>{words.NO_OTHER_WAY}</Text>;
   return (
-    <Group gap={0}>
-      <Button kind="attention" compact label={`See other ways for ${trip.name}`} onClick={() => dispatch({ type: "openTrip", tripId: trip.id })}>
-        See other ways
+    <Button kind="attention" compact label={`See other ways for ${trip.name}`} onClick={() => dispatch({ type: "openTrip", tripId: trip.id })}>
+      See other ways
+    </Button>
+  );
+}
+
+export function SwitchBack({ trip, dispatch }: TripProps) {
+  return (
+    <Button kind="secondary" compact label={words.switchBackTo(trip)} onClick={() => dispatch({ type: "switchBack", tripId: trip.id })}>
+      Switch back
+    </Button>
+  );
+}
+
+/** What they're doing instead today, in place of the alert about that trip. */
+function YourJourney({ trip, dispatch }: Pick<TripProps, "dispatch"> & { trip: SwitchedTrip }) {
+  return (
+    <MessagePanel tone="good" icon="check" label={`Your journey, ${trip.name}`} title={words.yourJourney(trip.switched)}>
+      <Text>{words.arrive(trip.switched)}</Text>
+      <Button kind="secondary" compact label={`See journey for ${trip.name}`} onClick={() => dispatch({ type: "openTrip", tripId: trip.id })}>
+        See journey
       </Button>
-    </Group>
+    </MessagePanel>
   );
 }
 
@@ -49,7 +67,15 @@ function Alerts({ state, dispatch }: HomeProps) {
 /** One of their trips that's affected. With alerts off, it only shows when the trains will really leave. */
 function AffectedTrip({ trip, detail, dispatch }: TripProps & { detail: string }) {
   const open = () => dispatch({ type: "openTrip", tripId: trip.id });
-  const { name, from, to, places, update } = trip;
+  const { name, from, to, places, update, switched } = trip;
+  if (switched) {
+    return (
+      <StatusCard name={name} detail={detail} status={words.serviceAt(switched)} onOpen={open}>
+        <Text>{words.arrive(switched)}</Text>
+        <SwitchBack trip={trip} dispatch={dispatch} />
+      </StatusCard>
+    );
+  }
   if (!places.home) {
     return <TripCard name={name} from={from} to={to} detail={detail} departures={update.nextDepartures.map(formatTime)} onClick={open} />;
   }
@@ -131,6 +157,9 @@ export function ProposedHome({ state, dispatch }: ProposedProps<"home">) {
   });
   return (
     <ScreenBody>
+      {journeysToday(state).map((trip) => (
+        <YourJourney key={trip.id} trip={trip} dispatch={dispatch} />
+      ))}
       <Alerts state={state} dispatch={dispatch} />
       <Columns>
         <Button onClick={() => dispatch({ type: "selectTab", tab: "plan", fresh: true })}>Plan a journey</Button>

@@ -329,6 +329,26 @@ export default function UiKit() {
           />
         </Section>
 
+        <Section title="Messages">
+          <MessagePanel tone="good" icon="check" title="Your journey: 07:50 bus" label="Example journey">
+            <Text>Arrive 08:25 - 20 min late</Text>
+            <Button kind="secondary" compact label="See journey, example" onClick={nothing}>
+              See journey
+            </Button>
+          </MessagePanel>
+          <StatusCard name="Another example" detail="Northquay to Harbour Central" status="07:50 replacement bus" onOpen={nothing}>
+            <Text>Arrive 08:25 - 20 min late</Text>
+            <Button kind="secondary" compact label="Switch back, example" onClick={nothing}>
+              Switch back
+            </Button>
+          </StatusCard>
+          <Card>
+            <JourneyParts
+              legs={[{ from: "Northquay", to: "Harbour Central", line: "Replacement bus", mode: "bus", departs: 470, arrives: 505, stepFree: false }]}
+            />
+          </Card>
+        </Section>
+
         <Section title="Journeys to choose from">
           <JourneyTimesCard
             mode="rail"

@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import type { Demo } from "@/lib/proposed-state";
+import type { Demo } from "@/lib/demo";
 import type { Version } from "@/lib/prototype";
 import styles from "./controls.module.css";
 import { DemoControls, type DemoActions } from "./demo-controls";

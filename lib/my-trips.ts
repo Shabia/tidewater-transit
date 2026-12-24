@@ -1,17 +1,39 @@
 import { findSituation } from "@/data/disruptions";
 import { currentScreen } from "./app-state";
-import { findAffectedTrips, offerJourneys, whereToAlert, type AlertPlaces, type DisruptedTrip, type OfferedJourney } from "./disruptions";
-import { clockFor, type ProposedState } from "./proposed-state";
+import { clockFor } from "./demo";
+import {
+  describeJourney,
+  findAffectedTrips,
+  offerJourneys,
+  whereToAlert,
+  type AlertPlaces,
+  type DescribedJourney,
+  type DisruptedTrip,
+  type OfferedJourney,
+} from "./disruptions";
+import type { ProposedState } from "./proposed-state";
+
+export type SwitchedJourney = DescribedJourney & { paid: boolean };
 
 /** What's happening to one trip now, for this person. */
 export type TripNow = DisruptedTrip & {
   /** Where they want to be told about it. */
   places: AlertPlaces;
   hasOtherWays: boolean;
+  /** What they're doing instead today, if they've switched. */
+  switched: SwitchedJourney | null;
 };
 
-const affectedTrips = (state: ProposedState) =>
-  findAffectedTrips({ situation: findSituation(state.demo.situation), phase: state.demo.phase, ...state });
+const affectedTrips = (state: ProposedState, phase = state.demo.phase) =>
+  findAffectedTrips({ ...state, situation: findSituation(state.demo.situation), phase });
+
+/** The journey as it was when they switched, whatever has happened to the disruption since. */
+function findSwitched(state: ProposedState, tripId: string): SwitchedJourney | null {
+  const choice = state.switches[tripId];
+  const trip = choice && affectedTrips(state, choice.phase).find(({ id }) => id === tripId);
+  const journey = trip && trip.update.otherJourneys.find(({ id }) => id === choice.journeyId);
+  return journey ? { ...describeJourney(trip, journey, state.tickets), paid: choice.paid } : null;
+}
 
 function offers(state: ProposedState, trip: DisruptedTrip, showAll = false) {
   return offerJourneys(trip, { clock: clockFor(state.demo), tickets: state.tickets, needs: state.settings.needs, showAll });
@@ -21,6 +43,7 @@ const describe = (state: ProposedState, trip: DisruptedTrip): TripNow => ({
   ...trip,
   places: whereToAlert(trip, state.settings.notifications.disruptions, clockFor(state.demo)),
   hasOtherWays: offers(state, trip).total > 0,
+  switched: findSwitched(state, trip.id),
 });
 
 /** The person's own trips that are affected. */
@@ -36,7 +59,23 @@ export function findTrip(state: ProposedState, tripId: string): TripNow | null {
 }
 
 /** The trips Home says are late. */
-export const homeAlerts = (state: ProposedState) => myTrips(state).filter(({ over, places }) => !over && places.home);
+export const homeAlerts = (state: ProposedState) => myTrips(state).filter(({ over, places, switched }) => !over && !switched && places.home);
+
+export type SwitchedTrip = TripNow & { switched: SwitchedJourney };
+const isSwitched = (trip: TripNow): trip is SwitchedTrip => trip.switched !== null;
+
+/** The trips they've switched today, even if they've since deleted them or turned alerts off. */
+export const journeysToday = (state: ProposedState) =>
+  affectedTrips(state)
+    .map((trip) => describe(state, trip))
+    .filter(isSwitched);
+
+/** One of the journeys on offer for a trip, whether or not it's showing. */
+export function findOffer(state: ProposedState, tripId: string, journeyId: string) {
+  const trip = findTrip(state, tripId);
+  const journey = trip && offers(state, trip, true).shown.find(({ id }) => id === journeyId);
+  return journey ? { trip, journey } : null;
+}
 
 /** The other journeys to offer for a trip, with what's been chosen on its page. */
 export function waysFor(state: ProposedState, tripId: string) {

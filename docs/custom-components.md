@@ -12,6 +12,7 @@ Everything else is Material UI's code with this project's own look, used through
 | Trip with a button | `components/ui/status-card.tsx` | The kit's tappable card is one big button, and a button can't hold another one. Here the arrow is the button, its target covers the card, and See other ways sits in front |
 | Journey times | `components/ui/journey-times.tsx` | When a journey leaves and arrives, how late it is, its ticket and whether it's step free. The kit has nothing for this. The columns stack when text is large |
 | Journeys to choose from | `components/ui/journey-choice.tsx` | The kit's radio buttons, with journey times as the labels. One name for each reads out everything needed to choose |
+| Service name | `components/ui/service-name.tsx` | A train or bus with its icon, used in the two above and on Your journey |
 | Label | `components/ui/pill.tsx` | Ticket valid, New ticket, Usual route and Arrives first. The kit's `Chip` doesn't grow with large text |
 | Step free icon | `components/ui/step-free.tsx` | The kit's wheelchair icons, with the words "Step free" or "Step free not confirmed" for screen readers |
 | Journey parts | `components/custom/journey-parts.tsx` | The kit's `Stepper` shows progress through a task, not stops on a route |

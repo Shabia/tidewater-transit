@@ -69,8 +69,25 @@ const askTicketingSystem = (trip: DisruptedTrip, { service, ticket }: OtherJourn
   return bought ? { valid: true } : ticket;
 };
 
+/** What someone switched to, and what was happening when they did. `paid` is whether they bought a ticket to switch. */
+export type Switch = { journeyId: string; phase: Phase; paid: boolean };
+
+/** Another journey, with what only this trip and this person's tickets can say about it. */
+export const describeJourney = (trip: DisruptedTrip, journey: OtherJourney, tickets: readonly Ticket[]) => {
+  const ticket = askTicketingSystem(trip, journey, tickets);
+  return {
+    ...journey,
+    ticket,
+    /** Covered by a ticket they've bought for it. */
+    bought: ticket.valid && !journey.ticket.valid,
+    minutesLate: journey.arrives - trip.train.arrives,
+    stepFree: trip.update.notInRecord.stepFree[journey.id] ?? false,
+  };
+};
+export type DescribedJourney = ReturnType<typeof describeJourney>;
+
 export type JourneyLabel = "Usual route" | "Arrives first";
-export type OfferedJourney = OtherJourney & { minutesLate: number; stepFree: boolean; label: JourneyLabel | null };
+export type OfferedJourney = DescribedJourney & { label: JourneyLabel | null };
 
 type OfferOptions = { clock: number; tickets: readonly Ticket[]; needs: TravelNeeds; showAll?: boolean };
 
@@ -79,18 +96,12 @@ type OfferOptions = { clock: number; tickets: readonly Ticket[]; needs: TravelNe
  * before hiding any that aren't step free, and `filtered` is whether that setting is being used.
  */
 export function offerJourneys(trip: DisruptedTrip, { clock, tickets, needs, showAll = false }: OfferOptions) {
-  const { otherJourneys, notInRecord } = trip.update;
   const lateArrival = stayOnTrain(trip).arrives;
   const filtered = needs.stepFree && !showAll;
 
-  const possible = otherJourneys
+  const possible = trip.update.otherJourneys
     .filter(({ departs, arrives }) => departs >= clock && arrives <= lateArrival)
-    .map((journey) => ({
-      ...journey,
-      ticket: askTicketingSystem(trip, journey, tickets),
-      minutesLate: journey.arrives - trip.train.arrives,
-      stepFree: notInRecord.stepFree[journey.id] ?? false,
-    }));
+    .map((journey) => describeJourney(trip, journey, tickets));
 
   // Tickets always come first, whatever someone's travel needs are.
   const best = (journeys: typeof possible) =>

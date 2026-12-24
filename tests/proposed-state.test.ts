@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentScreen } from "@/lib/app-state";
-import { clockFor, initialProposed, proposedReducer, type ProposedAction, type ProposedState } from "@/lib/proposed-state";
+import { clockFor } from "@/lib/demo";
+import { initialProposed, proposedReducer, type ProposedAction, type ProposedState } from "@/lib/proposed-state";
 import { readProposedState } from "@/lib/saved-state";
 import { formatTime } from "@/lib/time";
 

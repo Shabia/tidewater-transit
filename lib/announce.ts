@@ -1,4 +1,5 @@
-import { homeAlerts } from "./my-trips";
+import { currentScreen } from "./app-state";
+import { findTrip, homeAlerts } from "./my-trips";
 import type { ProposedAction, ProposedState } from "./proposed-state";
 import * as words from "./words";
 
@@ -13,6 +14,16 @@ function wordsFor(action: ProposedAction, after: ProposedState): string | null {
   switch (action.type) {
     case "setSituation":
       return alertWords(after);
+    case "switchJourney":
+    case "payAndSwitch": {
+      const screen = currentScreen(after);
+      const trip = screen.name === "yourJourney" && findTrip(after, screen.tripId);
+      return trip && trip.switched ? words.switchedTo(trip.switched) : null;
+    }
+    case "switchBack": {
+      const trip = findTrip(after, action.tripId);
+      return trip && words.switchedBack(trip);
+    }
     default:
       return null;
   }

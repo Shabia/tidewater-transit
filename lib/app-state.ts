@@ -41,7 +41,11 @@ export type Screen =
   | { name: "help" }
   | { name: "networkStatus" }
   /** Only in the proposed update. `from` is the tab it was opened from, so Back can return there. */
-  | { name: "disruption"; tripId: string; from: TabId; picked: string | null; showAll: boolean };
+  | { name: "disruption"; tripId: string; from: TabId; picked: string | null; showAll: boolean }
+  /** What they've switched to. */
+  | { name: "yourJourney"; tripId: string }
+  /** A ticket for a journey they want to switch to. */
+  | { name: "checkAndPay"; tripId: string; journeyId: string };
 
 /** A short confirmation above the tabs. */
 export type Notice = {
@@ -114,7 +118,7 @@ export const isSameTrip = (a: Trip, b: Trip) => a.from === b.from && a.to === b.
 export const findSavedTrip = (state: AppState, trip: Trip) => state.savedTrips.find((saved) => isSameTrip(saved, trip));
 
 export const routeName = ({ from, to }: Trip) => `${from} to ${to}`;
-const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
+export const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
 
 export const setStack = <State extends AppState>(state: State, tab: TabId, stack: Screen[]) => ({ ...state.stacks, [tab]: stack });
 
