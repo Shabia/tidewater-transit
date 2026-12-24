@@ -26,7 +26,7 @@
 }
 
 /* In the left corner, beside the phone. Matches the phone frame. */
-@media (min-width: 600px) and (min-height: 500px) {
+@media (min-width: 720px) and (min-height: 500px) {
   .controls {
     align-self: start;
     justify-self: start;
@@ -34,19 +34,11 @@
     border: 0;
   }
 
-  .row,
-  .versions {
+  .row {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  /* Leaves room for the touch target of the button above, which is taller than it looks. */
-  .row {
+    /* Leaves room for the touch target of the pill above, which is taller than it looks. */
     gap: 6px;
-  }
-
-  .versions {
-    align-items: stretch;
   }
 
   /* Lines up the words of the reset button with the words above it. */
@@ -65,7 +57,7 @@
   }
 
   .message {
-    /* Wraps to the width of the buttons, so a long message can't push the phone along. */
+    /* Wraps to the width of the pill, so a long message can't push the phone along. */
     width: 0;
     min-width: 100%;
     font-size: 0.8125rem;

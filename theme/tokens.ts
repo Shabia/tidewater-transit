@@ -33,7 +33,7 @@ export const tokens = {
   ] as readonly { d: string; fill: string; line?: number }[],
   /** One step of spacing, in pixels. */
   spacing: 8,
-  radius: { control: 4, card: 6 },
+  radius: { control: 4, card: 6, pill: 20 },
   /** Smallest size of anything you can tap, in pixels. */
   touchTarget: 48,
 } as const;

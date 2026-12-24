@@ -22,11 +22,11 @@ The app's clock is fixed at 07:40 on a weekday.
 
 ## Switch between the versions
 
-Use the switch in the left corner, beside the phone. On a real phone it's a slim bar above the app. The prototype opens on the proposed update.
+Use the pill in the left corner, beside the phone. On a real phone it's a slim bar above the app. The prototype opens on the proposed update.
 
 - Switching opens the same screen in the other version. If that version doesn't have the screen, or doesn't have that ticket, it opens Home.
 - Each version keeps its own data, such as saved trips and tickets.
-- "Reset the prototype" by the switch resets only the version you're looking at. Adding `?reset` to the address does the same.
+- "Reset the prototype" by the pill resets only the version you're looking at. Adding `?reset` to the address does the same.
 
 To change the proposed update, add or replace screens in `proposed` in `screens/index.ts`. Both versions use the same components, so a change to one of those shows in both.
 

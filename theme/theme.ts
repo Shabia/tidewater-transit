@@ -3,7 +3,7 @@ import { tokens } from "./tokens";
 
 const { color, radius, spacing, touchTarget } = tokens;
 
-/** The small buttons that switch versions, and the taller area around each one that can be pressed. */
+/** The two halves of the pill that switches versions, and the taller area around each one that can be pressed. */
 const toggle = { height: 32, target: 44 };
 
 // The usual green ring is below 3 to 1 on the dark bar. Both classes are needed to win over the kit's own ring.
@@ -59,17 +59,18 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           minHeight: toggle.height,
-          padding: `${spacing / 2}px ${spacing * 1.25}px`,
-          borderRadius: radius.control,
+          padding: `${spacing / 2}px ${spacing * 1.5}px`,
+          border: 0,
+          borderRadius: radius.pill,
           fontSize: "0.8125rem",
           lineHeight: 1.25,
-          // Looks small, but can be pressed anywhere in the taller target. The extra 1 is the border.
-          "&::after": { content: '""', position: "absolute", inset: `${-(toggle.target - toggle.height) / 2 - 1}px -1px` },
+          // Looks small, but can be pressed anywhere in the taller target.
+          "&::after": { content: '""', position: "absolute", inset: `${-(toggle.target - toggle.height) / 2}px 0` },
           color: color.primary,
-          borderColor: color.accentBorder,
-          backgroundColor: color.surface,
           "&:hover": { backgroundColor: color.tint },
-          "&.Mui-selected, &.Mui-selected:hover": { color: color.onPrimary, backgroundColor: color.primary, borderColor: color.primary },
+          "&.Mui-selected, &.Mui-selected:hover": { color: color.onPrimary, backgroundColor: color.primary },
+          // Keeps the ring in front of the other half.
+          "&.Mui-focusVisible": { zIndex: 1 },
         },
       },
     },

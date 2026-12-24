@@ -7,8 +7,8 @@ import { StatusMessage, type StatusText } from "./status-message";
 export const versionNames: Record<Version, string> = { current: "Current version", proposed: "Proposed update" };
 
 const options = [
-  { id: "current", title: versionNames.current },
   { id: "proposed", title: versionNames.proposed },
+  { id: "current", title: versionNames.current },
 ] as const;
 
 type ControlsProps = {
@@ -23,7 +23,7 @@ export function Controls({ version, onSwitch, onReset, message }: ControlsProps)
   return (
     <section aria-label="Prototype controls" className={styles.controls}>
       <div className={styles.row}>
-        <Toggle label="Version" options={options} selected={version} onSelect={onSwitch} className={styles.versions} />
+        <Toggle label="Version" options={options} selected={version} onSelect={onSwitch} />
         <Button kind="text" small onClick={onReset}>
           Reset<span className={styles.wideOnly}>&nbsp;the prototype</span>
         </Button>

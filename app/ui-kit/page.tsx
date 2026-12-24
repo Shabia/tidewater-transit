@@ -128,8 +128,8 @@ export default function UiKit() {
             <Toggle
               label="Example version"
               options={[
-                { id: "current", title: "Current version" },
                 { id: "proposed", title: "Proposed update" },
+                { id: "current", title: "Current version" },
               ]}
               selected={version}
               onSelect={setVersion}
