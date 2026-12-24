@@ -3,9 +3,9 @@
 A clickable web prototype of the Tidewater Transit app, with two versions at one address. Everything in it is sample data.
 
 - **Current version** is the app as it is today.
-- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the alerts on Home, on the lock screen, on the app icon and inside the app, the page that shows other ways to travel, switching to one of them, what happens when the end time changes or the disruption ends, and the settings for alerts and travel needs.
+- **Proposed update** adds help with disruptions. It tells people when their own trips are late, shows other ways to get there, and lets them switch for the day and switch back. Everyone chooses how they're told, and what they need from a journey, in Account.
 
-**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
+**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. The proposed update is built, on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
 
 ## Run it
 
@@ -36,9 +36,27 @@ The proposed update has demo controls under the pill. On a real phone, the Demo 
 
 - **Situation** picks what's disrupted. Changing it starts again from the beginning, but keeps the settings in Account.
 - **What happens next** changes the end time or ends the disruption. It only shows when one saved trip is disrupted.
-- **Phone** shows the app, the lock screen or the phone's home screen. The last two aren't built yet.
+- **Phone** shows the app, the lock screen or the phone's home screen. Tapping an alert or the app's icon opens the app.
 
 The sample disruptions are in `data/disruptions.ts`, the rules are in `lib/disruptions.ts` and the words are in `lib/words.ts`. The colours are together under `disruption` in `theme/tokens.ts`.
+
+Good to know when testing:
+
+- Only three sample trips can be disrupted: Home to work, Gym, and Riverside to Millbrook. Trips someone saves themselves always run on time.
+- In Plan, the shortcut for a disrupted trip opens its disruption page. Search results don't show the disruption, so they still list the normal times.
+- In Notifications, All disruptions covers the same trips as Saved journeys and Recent journeys together.
+- If the disruption ends while someone is on Check and pay, the page closes, so they don't buy a ticket they don't need.
+
+## Not in the prototype
+
+These need designing, and aren't drawn here:
+
+- A ticket that can't be checked
+- No expected end time
+- A payment that fails
+- No signal
+- The new journey being disrupted too
+- Refunds, text or email alerts, and tools for staff to publish disruptions
 
 ## Travel needs
 
@@ -70,7 +88,7 @@ The look is called Harbour: deep sea green, flat cards, and waves with an orange
 | `screens/` | One file for each screen, and the list of screens in each version |
 | `components/ui/` | The UI kit, and the only place that uses Material UI |
 | `components/custom/` | The few parts the kit doesn't have, with reasons in [custom components](docs/custom-components.md) |
-| `components/shell/` | The phone frame, the switch between versions, the demo controls, and navigation |
+| `components/shell/` | The phone frame, the lock screen, the phone's home screen, the switch between versions, the demo controls, and navigation |
 | `theme/` | Colour, type, spacing and corner radius |
 | `app/ui-kit/` | The page that shows the kit. The prototype doesn't link to it |
 
