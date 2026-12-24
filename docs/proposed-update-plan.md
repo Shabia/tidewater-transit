@@ -13,7 +13,7 @@ Each has a suggested answer. If all the suggestions are right, approving the pla
 2. **"All disruptions" has no meaning yet.** There are no words or pictures for an alert about a route Sam doesn't use.
    *Suggested:* ticking it counts as ticking Saved journeys and Recent journeys. It sends no alerts about other routes.
 3. **Step free in normal planning.** "Only show step free journeys" has to work in Plan results, but there's step free data only for the disruption journeys. Without more, it would hide everything.
-   *Suggested:* made-up data. Coast Line, Valley Line and Bus 12 are step free, and Bus 40 isn't known. Results use the same words as the disruption page, with no new icons.
+   *Suggested:* made-up data. Coast Line, Valley Line and Bus 12 are step free, and Bus 40 isn't confirmed. Results use the same words as the disruption page, with no new icons.
 4. **Trips with no sample journeys.** If someone saves another trip on the Coast Line, such as Fenwick Park to Eastgate, it's affected too, but there are no times for it.
    *Suggested:* only the three trips in the document can be disrupted, and the README says so. Making up times for every pair of stops would be a lot of invented data.
 5. **Which app to compare Current version with.** `current-app-v1` is from before the Home tabs and the Harbour look, so today's Current version wouldn't match it.
@@ -21,12 +21,10 @@ Each has a suggested answer. If all the suggestions are right, approving the pla
 
 ## Where the pictures and the document disagree
 
-The document wins in each case.
-
-| Where | Picture | Document, so this is what gets built |
-| --- | --- | --- |
-| Step free icon for screen readers (18 to 21, 26, 31, 35) | "Step free not confirmed" | "Step free not known" |
-| Travel needs (4) | Only show step free journeys is ticked | All eight start off |
+| Where | Picture | Document | What gets built |
+| --- | --- | --- | --- |
+| Step free icon for screen readers (18 to 21, 26, 31, 35) | "Step free" or "Step free not confirmed" | "Step free", "Not step free" or "Step free not known" | The picture. Shabia's decision, 24 December 2026 |
+| Travel needs (4) | Only show step free journeys is ticked | All eight start off | The document |
 
 ## Words that are only in the pictures
 
@@ -81,7 +79,7 @@ The current version keeps its own screens. Shared components only gain options t
 | Journey times | Leaves, Journey time and Arrives, stacked when text is large |
 | Journey choice | The radio list under "If you switch" |
 | Pill | Ticket valid, New ticket, Running again, Usual route and Arrives first |
-| Step free icon | With its words for screen readers |
+| Step free icon | Says "Step free", or "Step free not confirmed" when it's crossed out. Those are the only two |
 | Pill bar | Push, In app only and Off. A radio group, so it uses the arrow keys |
 | Tick list | Notifications and Travel needs |
 | Action bar | The Switch button, fixed above the tabs |
