@@ -13,6 +13,17 @@
   gap: calc(var(--space) / 2);
 }
 
+/* The demo controls. On a phone the Demo button shows them, and they scroll if there isn't room. */
+.panel {
+  display: none;
+}
+
+.panelOpen {
+  max-height: 50dvh;
+  padding: 0 var(--space) var(--space);
+  overflow-y: auto;
+}
+
 /* Read out, but not shown, when there's no room for it. */
 .message,
 .wideOnly {
@@ -26,10 +37,12 @@
 }
 
 /* In the left corner, beside the phone. Matches the phone frame. */
-@media (min-width: 720px) and (min-height: 500px) {
+@media (min-width: 768px) and (min-height: 500px) {
   .controls {
     align-self: start;
     justify-self: start;
+    /* The same in both versions, so the phone stays put when switching. */
+    width: 304px;
     padding: 0;
     border: 0;
   }
@@ -37,13 +50,29 @@
   .row {
     flex-direction: column;
     align-items: flex-start;
-    /* Leaves room for the touch target of the pill above, which is taller than it looks. */
-    gap: 6px;
   }
 
-  /* Lines up the words of the reset button with the words above it. */
-  .row > :last-child {
+  /* Leaves room for the touch target of the pill above, which is taller than it looks. */
+  .reset {
+    margin-top: 6px;
+    /* Lines up the words with the words above. */
     margin-left: 6px;
+  }
+
+  .row .reset {
+    margin-top: 2px;
+  }
+
+  .narrowOnly {
+    display: none;
+  }
+
+  .panel,
+  .panelOpen {
+    display: block;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
   }
 
   .message,
@@ -57,9 +86,7 @@
   }
 
   .message {
-    /* Wraps to the width of the pill, so a long message can't push the phone along. */
-    width: 0;
-    min-width: 100%;
+    margin-top: var(--space);
     font-size: 0.8125rem;
   }
 }

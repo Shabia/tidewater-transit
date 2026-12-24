@@ -14,7 +14,7 @@ export const theme = createTheme({
     mode: "light",
     primary: { main: color.primary, dark: color.primaryDark, contrastText: color.onPrimary },
     error: { main: color.error },
-    text: { primary: color.text, secondary: color.textSecondary },
+    text: { primary: color.text, secondary: color.textSecondary, disabled: color.unavailable },
     background: { default: color.background, paper: color.surface },
     divider: color.hairline,
     action: { hover: color.tint, active: color.textSecondary },

@@ -3,9 +3,9 @@
 A clickable web prototype of the Tidewater Transit app, with two versions at one address. Everything in it is sample data.
 
 - **Current version** is the app as it is today.
-- **Proposed update** is where the disruption feature will go. For now it's an exact copy of the current version, with no disruption feature yet.
+- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the sample disruptions and the rules behind them. Its screens are still the same as the current version's.
 
-**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v2`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [the plan](docs/stage-1-plan.md) and [the AI log](docs/ai-log.md).
+**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
 
 ## Run it
 
@@ -18,7 +18,7 @@ npm run dev
 
 Then open http://localhost:3000. `npm test`, `npm run lint` and `npm run build` run the checks.
 
-The app's clock is fixed at 07:40 on a weekday.
+The clock is fixed at 07:40 on a weekday. In the proposed update, the demo controls can change it.
 
 ## Switch between the versions
 
@@ -30,6 +30,16 @@ Use the pill in the left corner, beside the phone. On a real phone it's a slim b
 
 To change the proposed update, add or replace screens in `proposed` in `screens/index.ts`. Both versions use the same components, so a change to one of those shows in both.
 
+## Show a different situation
+
+The proposed update has demo controls under the pill. On a real phone, the Demo button opens them. They aren't part of the app.
+
+- **Situation** picks what's disrupted. Changing it starts again from the beginning, but keeps the settings in Account.
+- **What happens next** changes the end time or ends the disruption. It only shows when one saved trip is disrupted.
+- **Phone** shows the app, the lock screen or the phone's home screen. The last two aren't built yet.
+
+The sample disruptions are in `data/disruptions.ts`, and the rules are in `lib/disruptions.ts`.
+
 ## UI kit
 
 Open http://localhost:3000/ui-kit to see every colour, text size and component in one place.
@@ -40,12 +50,12 @@ The look is called Harbour: deep sea green, flat cards, and waves with an orange
 
 | Folder | What's in it |
 | --- | --- |
-| `data/` | The sample network, person and trips |
-| `lib/` | Journey finding, tickets, the clock, the two versions and the saved state |
+| `data/` | The sample network, person, trips and disruptions |
+| `lib/` | Journey finding, tickets, the clock, disruptions, travel needs, the two versions and the saved state |
 | `screens/` | One file for each screen, and the list of screens in each version |
 | `components/ui/` | The UI kit, and the only place that uses Material UI |
 | `components/custom/` | The few parts the kit doesn't have, with reasons in [custom components](docs/custom-components.md) |
-| `components/shell/` | The phone frame, the switch between versions, and navigation |
+| `components/shell/` | The phone frame, the switch between versions, the demo controls, and navigation |
 | `theme/` | Colour, type, spacing and corner radius |
 | `app/ui-kit/` | The page that shows the kit. The prototype doesn't link to it |
 

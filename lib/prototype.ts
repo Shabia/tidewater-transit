@@ -1,4 +1,5 @@
-import { currentScreen, currentStack, initialState, reducer, type Action, type AppState, type Screen } from "./app-state";
+import { currentScreen, currentStack, initialState, reducer, type AppState, type Screen } from "./app-state";
+import { initialProposed, isAppAction, proposedReducer, type ProposedAction, type ProposedState } from "./proposed-state";
 
 /** The app as it is today, and the one with the new design. */
 export const versions = ["current", "proposed"] as const;
@@ -6,17 +7,18 @@ export type Version = (typeof versions)[number];
 export const otherVersion = (version: Version): Version => (version === "current" ? "proposed" : "current");
 
 /** Both apps, each with its own data, and which one is showing. */
-export type Prototype = { version: Version; apps: Record<Version, AppState> };
+export type Apps = { current: AppState; proposed: ProposedState };
+export type Prototype = { version: Version; apps: Apps };
 
 export type PrototypeAction =
   | { type: "load"; prototype: Prototype }
   | { type: "switch"; to: Version }
-  /** Something done in the app that's showing. */
-  | { type: "app"; action: Action };
+  /** Something done in the version that's showing. The current version ignores what only the proposed update has. */
+  | { type: "app"; action: ProposedAction };
 
 export const initialPrototype: Prototype = {
   version: "proposed",
-  apps: { current: initialState, proposed: initialState },
+  apps: { current: initialState, proposed: initialProposed },
 };
 
 type HasScreen = (version: Version, name: Screen["name"]) => boolean;
@@ -28,9 +30,9 @@ const hasSameTicket = (from: AppState, to: AppState, id: number) => {
 };
 
 /** Opens the screen that's open in `from`, if `to` has it. If not, opens Home. Leaves the data alone. */
-function openSameScreen(from: AppState, to: AppState, hasScreen: (name: Screen["name"]) => boolean): AppState {
+function openSameScreen<State extends AppState>(from: AppState, to: State, hasScreen: (name: Screen["name"]) => boolean): State {
   const canOpen = (screen: Screen) => hasScreen(screen.name) && (screen.name !== "ticket" || hasSameTicket(from, to, screen.id));
-  const settled: AppState = { ...to, notice: null, move: initialState.move };
+  const settled = { ...to, notice: null, move: initialState.move };
   const screen = currentScreen(from);
   if (!canOpen(screen)) return { ...settled, tab: "home", stacks: { ...to.stacks, home: initialState.stacks.home } };
   return {
@@ -52,11 +54,14 @@ export const makePrototypeReducer =
       case "switch": {
         const { to } = action;
         if (to === version) return prototype;
-        const opened = openSameScreen(apps[version], apps[to], (name) => hasScreen(to, name));
-        return { version: to, apps: { ...apps, [to]: opened } };
+        const open = <State extends AppState>(app: State) => openSameScreen(apps[version], app, (name) => hasScreen(to, name));
+        return to === "current"
+          ? { version: to, apps: { ...apps, current: open(apps.current) } }
+          : { version: to, apps: { ...apps, proposed: open(apps.proposed) } };
       }
 
       case "app":
-        return { version, apps: { ...apps, [version]: reducer(apps[version], action.action) } };
+        if (version === "proposed") return { version, apps: { ...apps, proposed: proposedReducer(apps.proposed, action.action) } };
+        return isAppAction(action.action) ? { version, apps: { ...apps, current: reducer(apps.current, action.action) } } : prototype;
     }
   };

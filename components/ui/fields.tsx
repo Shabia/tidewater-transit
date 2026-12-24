@@ -9,7 +9,12 @@ type FieldProps = {
   /** Reads the error out when it appears. Leave off if focus moves to the field instead. */
   announceError?: boolean;
   inputRef?: Ref<HTMLElement>;
+  /** Smaller text, for the prototype controls. */
+  small?: boolean;
 };
+
+// Wraps instead of cutting off what's chosen.
+const smallSelect = { "& select": { fontSize: "0.8125rem", height: "auto", whiteSpace: "normal" } };
 
 const errorProps = ({ error, announceError }: FieldProps) => ({
   error: Boolean(error),
@@ -29,6 +34,7 @@ export function SelectField({ options, ...props }: FieldProps & { options: reado
       onChange={(event) => props.onChange(event.target.value)}
       inputRef={props.inputRef}
       slotProps={{ select: { native: true }, inputLabel: { shrink: true }, formHelperText }}
+      sx={props.small ? smallSelect : undefined}
       {...error}
     >
       {options.map((option) => (

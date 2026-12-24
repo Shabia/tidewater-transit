@@ -1,6 +1,9 @@
 import { stops } from "@/data/network";
+import { phases, situationIds } from "@/data/disruptions";
 import { homeTabIds, initialState, notificationSettings, tabIds, type AppState, type Screen } from "./app-state";
 import { versions, type Version } from "./prototype";
+import { hasNextStep, initialProposed, lockStyles, phoneViews, type ProposedState } from "./proposed-state";
+import { initialNotifications, needIds, waysToTell } from "./settings";
 
 /*
  * Whatever is in the browser could be from an older version, or damaged. Anything the app
@@ -71,22 +74,51 @@ const isState = has({
   planForm: has({ ...trip, day: isDay, time: isText }),
 });
 
-/** The state in a saved copy, or null if the app couldn't open with it. */
-export function readSavedState(saved: string | null): AppState | null {
+const isDemo = has({
+  situation: oneOf(situationIds),
+  phase: oneOf(phases),
+  view: oneOf(phoneViews),
+  lockStyle: oneOf(lockStyles),
+});
+
+/** One panel of notification settings: how to be told, and tick boxes for everything else. */
+const isPanel = (panel: object) =>
+  has(Object.fromEntries(Object.keys(panel).map((field) => [field, field === "how" ? oneOf(waysToTell) : isYesOrNo])));
+
+const isSettings = has({
+  notifications: has({ disruptions: isPanel(initialNotifications.disruptions), general: isPanel(initialNotifications.general) }),
+  needs: has(Object.fromEntries(needIds.map((id) => [id, isYesOrNo]))),
+});
+
+function parse(saved: string | null): unknown {
   if (!saved) return null;
-  let state: unknown;
   try {
-    state = JSON.parse(saved);
+    return JSON.parse(saved);
   } catch {
     return null;
   }
+}
+
+/** The state in a saved copy, or null if the app couldn't open with it. */
+export function readSavedState(saved: string | null): AppState | null {
+  const state = parse(saved);
   if (!isState(state)) return null;
   const { homeTab } = state as AppState;
   return { ...(state as AppState), homeTab: homeTabIds.includes(homeTab) ? homeTab : initialState.homeTab };
 }
 
+/** The same for the proposed update, which also has the demo controls and its own settings. */
+export function readProposedState(saved: string | null): ProposedState | null {
+  const app = readSavedState(saved);
+  if (!app) return null;
+  const { demo, settings } = app as ProposedState;
+  if (!isDemo(demo) || !isSettings(settings)) return null;
+  if (demo.phase !== initialProposed.demo.phase && !hasNextStep(demo)) return null;
+  return app as ProposedState;
+}
+
 // Change a number when the sample data changes, so everyone starts with the new data.
-const APP_KEYS: Record<Version, string> = { current: "tidewater-current-app-3", proposed: "tidewater-proposed-app-1" };
+const APP_KEYS: Record<Version, string> = { current: "tidewater-current-app-3", proposed: "tidewater-proposed-app-2" };
 const VERSION_KEY = "tidewater-version";
 
 /** Storage can be blocked or full. The app still works without it, it just won't remember. */
@@ -98,7 +130,10 @@ function attempt<Result>(action: () => Result): Result | null {
   }
 }
 
-export const loadApp = (version: Version) => attempt(() => readSavedState(window.localStorage.getItem(APP_KEYS[version])));
+const load = <State>(version: Version, read: (saved: string | null) => State) =>
+  attempt(() => read(window.localStorage.getItem(APP_KEYS[version])));
+export const loadCurrent = () => load("current", readSavedState);
+export const loadProposed = () => load("proposed", readProposedState);
 export const saveApp = (version: Version, state: AppState) =>
   attempt(() => window.localStorage.setItem(APP_KEYS[version], JSON.stringify(state)));
 

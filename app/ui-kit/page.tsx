@@ -33,6 +33,7 @@ const colours: readonly { name: string; key: keyof typeof color; use: string }[]
   { name: "Main, darker", key: "primaryDark", use: "A button being pointed at" },
   { name: "Text", key: "text", use: "Main text and confirmations" },
   { name: "Supporting text", key: "textSecondary", use: "Details and icons" },
+  { name: "Unavailable", key: "unavailable", use: "Words on something that can’t be used now" },
   { name: "Error", key: "error", use: "Errors and problems" },
   { name: "Card", key: "surface", use: "Cards, fields and headers" },
   { name: "Screen", key: "background", use: "Behind everything" },
@@ -106,6 +107,9 @@ export default function UiKit() {
           </Button>
           <Button kind="secondary" icon="save" onClick={nothing}>
             Save this trip
+          </Button>
+          <Button kind="secondary" small unavailable onClick={nothing}>
+            End time changes
           </Button>
           <Beside
             end={

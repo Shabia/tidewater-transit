@@ -1,29 +1,34 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { currentScreen, initialState, type Action } from "@/lib/app-state";
-import { initialPrototype, makePrototypeReducer, versions, type Prototype as PrototypeState, type Version } from "@/lib/prototype";
-import { loadApp, loadVersion, saveApp, saveVersion } from "@/lib/saved-state";
+import { findSituation } from "@/data/disruptions";
+import { currentScreen, initialState } from "@/lib/app-state";
+import { clockFor, initialProposed, type ProposedAction } from "@/lib/proposed-state";
+import { initialPrototype, makePrototypeReducer, type Prototype as PrototypeState, type Version } from "@/lib/prototype";
+import { loadCurrent, loadProposed, loadVersion, saveApp, saveVersion } from "@/lib/saved-state";
+import { NOW } from "@/lib/time";
 import { hasScreen, lookUpScreen } from "@/screens";
 import { AppShell } from "./app-shell";
 import { Controls, versionNames } from "./controls";
+import type { DemoActions } from "./demo-controls";
 import { PhoneFrame } from "./phone-frame";
+import styles from "./prototype.module.css";
 import type { StatusText } from "./status-message";
 
 const reducer = makePrototypeReducer(hasScreen);
 
 function loadPrototype(): PrototypeState {
   const version = loadVersion() ?? initialPrototype.version;
-  const apps = { current: loadApp("current") ?? initialState, proposed: loadApp("proposed") ?? initialState };
+  const apps = { current: loadCurrent() ?? initialState, proposed: loadProposed() ?? initialProposed };
   // `?reset` in the address does the same as the Reset button.
   const url = new URL(window.location.href);
   if (url.searchParams.has("reset")) {
     url.searchParams.delete("reset");
     window.history.replaceState(null, "", url);
-    apps[version] = initialState;
+    apps[version] = initialPrototype.apps[version] as typeof apps.proposed;
   }
-  for (const each of versions) apps[each] = { ...apps[each], notice: null, move: initialState.move };
-  return { version, apps };
+  const settled = { notice: null, move: initialState.move };
+  return { version, apps: { current: { ...apps.current, ...settled }, proposed: { ...apps.proposed, ...settled } } };
 }
 
 /** Loads what was saved once the page is in the browser, then saves every change. */
@@ -63,7 +68,7 @@ export function Prototype() {
     return () => window.clearTimeout(timer);
   }, [message]);
 
-  const act = useCallback((action: Action) => dispatch({ type: "app", action }), [dispatch]);
+  const act = useCallback((action: ProposedAction) => dispatch({ type: "app", action }), [dispatch]);
 
   const switchTo = (to: Version) => {
     const action = { type: "switch", to } as const;
@@ -76,12 +81,40 @@ export function Prototype() {
     setMessage({ text: `${versionNames[version]} reset` });
   };
 
+  const { demo } = apps.proposed;
+  const say = (text: string) => setMessage({ text });
+  const demoActions: DemoActions = {
+    setSituation: (situation) => {
+      act({ type: "setSituation", situation });
+      say(`Showing: ${findSituation(situation).title}`);
+    },
+    changeEndTime: () => {
+      act({ type: "changeEndTime" });
+      say("The end time has changed");
+    },
+    endDisruption: () => {
+      act({ type: "endDisruption" });
+      say("The disruption has ended");
+    },
+    setView: (view) => act({ type: "setView", view }),
+    setLockStyle: (style) => act({ type: "setLockStyle", style }),
+  };
+
+  const controls = (
+    <Controls version={version} onSwitch={switchTo} onReset={reset} message={message} demo={demo} demoActions={demoActions} />
+  );
+  const outsideApp = version === "proposed" && demo.view !== "app";
+
   return (
-    <PhoneFrame controls={<Controls version={version} onSwitch={switchTo} onReset={reset} message={message} />}>
+    <PhoneFrame controls={controls} clock={version === "proposed" ? clockFor(demo) : NOW}>
       {/* React moves this to the head. The layout sets no title, because Next would write it over this one. */}
       <title>{`${nameScreen(prototype)}, ${versionNames[version]}, Tidewater Transit`}</title>
       {/* The key starts the other version afresh, at the top of the screen. */}
-      <AppShell key={version} version={version} state={apps[version]} dispatch={act} />
+      {outsideApp ? (
+        <main className={styles.later}>{demo.view === "lockScreen" ? "The lock screen" : "The phone’s home screen"} comes in stage 6.</main>
+      ) : (
+        <AppShell key={version} version={version} state={apps[version]} dispatch={act} />
+      )}
     </PhoneFrame>
   );
 }

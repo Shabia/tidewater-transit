@@ -26,6 +26,12 @@ describe("the two versions", () => {
     expect(after.apps.current).toBe(initialPrototype.apps.current);
   });
 
+  it("keeps the demo controls out of the current version", () => {
+    const current = swap(initialPrototype);
+    expect(reduce(current, { type: "app", action: { type: "setSituation", situation: "two" } })).toBe(current);
+    expect(current.apps.current).not.toHaveProperty("demo");
+  });
+
   it("resets only the version that's showing", () => {
     const remove = { type: "removeTrip", from: "Northquay", to: "Harbour Central" } as const;
     const bothChanged = act(swap(act(initialPrototype, remove)), remove);

@@ -2,7 +2,8 @@ import Box from "@mui/material/Box";
 import MuiCard from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
-import type { ReactNode } from "react";
+import Typography from "@mui/material/Typography";
+import { useId, type ReactNode } from "react";
 import { Ribbon } from "./ribbon";
 
 /** Things side by side. The first grows to fill the space. */
@@ -24,10 +25,23 @@ export function Columns({ children }: { children: ReactNode }) {
   );
 }
 
+type GroupProps = {
+  children: ReactNode;
+  gap?: 0 | 1 | 1.5 | 2;
+  /** Shown above, and what a screen reader hears before the things inside. Looks like a field's label. */
+  label?: string;
+};
+
 /** Closely related things, stacked. */
-export function Group({ children, gap = 1 }: { children: ReactNode; gap?: 0 | 1 | 1.5 | 2 }) {
+export function Group({ children, gap = 1, label }: GroupProps) {
+  const labelId = useId();
   return (
-    <Stack useFlexGap spacing={gap}>
+    <Stack useFlexGap spacing={gap} {...(label && { role: "group", "aria-labelledby": labelId })}>
+      {label && (
+        <Typography id={labelId} variant="body2" sx={{ fontWeight: 500 }}>
+          {label}
+        </Typography>
+      )}
       {children}
     </Stack>
   );

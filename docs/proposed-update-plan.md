@@ -1,6 +1,6 @@
 # Proposed update: plan
 
-Status: waiting for approval. Nothing has been built.
+Status: approved on 24 December 2026, with all five suggested answers.
 
 This is stage 1 of `build-proposed-update.md`. The pictures are in [the screens file](../reference/proposed-update-screens.html). "The document" below means `build-proposed-update.md`.
 

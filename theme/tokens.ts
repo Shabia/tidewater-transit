@@ -10,6 +10,8 @@ export const tokens = {
     text: "#10292b",
     textSecondary: "#486164",
     error: "#b3261e",
+    /** Words on something that can't be used now. */
+    unavailable: "#7d9294",
     surface: "#ffffff",
     background: "#f3f9f8",
     /** Behind small icons and anything being pointed at. */
