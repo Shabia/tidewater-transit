@@ -44,7 +44,7 @@ export function ScreenHeader({ title, titleRef, onBack, greeting, example = fals
         </MuiIconButton>
       )}
       {/* Takes focus after each move, so screen readers hear the title. */}
-      <Typography variant={greeting ? "h4" : "h5"} component={example ? "p" : "h1"} ref={titleRef} tabIndex={example ? undefined : -1} sx={{ position: "relative" }}>
+      <Typography variant={greeting ? "h4" : "h5"} component={example ? "p" : "h1"} ref={titleRef} tabIndex={example ? undefined : -1} sx={{ position: "relative", minWidth: 0, overflowWrap: "anywhere" }}>
         {greeting && (
           <Typography variant="subtitle1" component="span" sx={{ display: "block" }}>
             {greeting}{" "}

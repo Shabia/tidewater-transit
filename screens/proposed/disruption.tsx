@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { JourneyChoice } from "@/components/ui/journey-choice";
 import { JourneyTimesCard } from "@/components/ui/journey-times";
-import { Card, SpreadOut } from "@/components/ui/layout";
+import { Card } from "@/components/ui/layout";
 import { MessagePanel } from "@/components/ui/message-panel";
 import { Pill } from "@/components/ui/pill";
 import { ActionBar, ScreenBody, Section } from "@/components/ui/section";
@@ -10,6 +10,7 @@ import { stayOnTrain, type OfferedJourney } from "@/lib/disruptions";
 import { findTrip, pickedJourney, waysFor } from "@/lib/my-trips";
 import * as words from "@/lib/words";
 import type { ProposedProps } from "../types";
+import { NoStepFree, OnlyStepFree } from "./step-free";
 
 const IF_YOU_SWITCH = "If you switch";
 
@@ -41,17 +42,7 @@ function OtherJourneys({ screen, state, dispatch }: ProposedProps<"disruption">)
       </Card>
     );
   }
-  if (shown.length === 0) {
-    return (
-      <Card>
-        <Text bold>No step free routes available</Text>
-        <Text>{words.notStepFree(total)}</Text>
-        <Button kind="inline" onClick={showAll}>
-          Show all journeys
-        </Button>
-      </Card>
-    );
-  }
+  if (shown.length === 0) return <NoStepFree total={total} onShowAll={showAll} />;
   return (
     <>
       <JourneyChoice
@@ -60,14 +51,7 @@ function OtherJourneys({ screen, state, dispatch }: ProposedProps<"disruption">)
         picked={pickedJourney(state)?.id ?? null}
         onPick={(journeyId) => dispatch({ type: "pickJourney", journeyId })}
       />
-      {filtered && shown.length < total && (
-        <SpreadOut>
-          <Text>Only showing step free journeys</Text>
-          <Button kind="inline" onClick={showAll}>
-            Show all {total}
-          </Button>
-        </SpreadOut>
-      )}
+      {filtered && shown.length < total && <OnlyStepFree total={total} onShowAll={showAll} />}
     </>
   );
 }

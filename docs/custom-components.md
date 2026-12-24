@@ -15,6 +15,8 @@ Everything else is Material UI's code with this project's own look, used through
 | Service name | `components/ui/service-name.tsx` | A train or bus with its icon, used in the two above and on Your journey |
 | Label | `components/ui/pill.tsx` | Ticket valid, New ticket, Usual route and Arrives first. The kit's `Chip` doesn't grow with large text |
 | Step free icon | `components/ui/step-free.tsx` | The kit's wheelchair icons, with the words "Step free" or "Step free not confirmed" for screen readers |
+| Pill bar | `components/ui/pill-bar.tsx` | Push, In app only and Off. Real radio buttons in a pill, so the arrow keys work. The kit's toggle buttons aren't radio buttons |
+| Tick list | `components/ui/tick-list.tsx` | The kit's tick boxes in a named group, with an icon beside each if needed |
 | Journey parts | `components/custom/journey-parts.tsx` | The kit's `Stepper` shows progress through a task, not stops on a route |
 | Sample ticket code | `components/custom/sample-code.tsx` | The kit has no ticket code |
 | Ribbon | `components/ui/ribbon.tsx` | The waves and buoy behind the greeting on Home and along the top of a ticket, drawn from shapes in the theme. Decoration only, so screen readers skip it |

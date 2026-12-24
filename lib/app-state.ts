@@ -29,7 +29,8 @@ export type Screen =
   | { name: "plan" }
   | { name: "tickets" }
   | { name: "account" }
-  | { name: "results"; from: string; to: string; day: Day; time: number }
+  /** `showAll` is only in the proposed update. It ignores the step free setting until they leave the page. */
+  | { name: "results"; from: string; to: string; day: Day; time: number; showAll?: boolean }
   | { name: "details"; journey: Journey; day: Day }
   | ({ name: "buy" } & Purchase)
   | ({ name: "pay" } & Purchase)
@@ -40,6 +41,8 @@ export type Screen =
   | { name: "paymentCard" }
   | { name: "help" }
   | { name: "networkStatus" }
+  /** Only in the proposed update. */
+  | { name: "travelNeeds" }
   /** Only in the proposed update. `from` is the tab it was opened from, so Back can return there. */
   | { name: "disruption"; tripId: string; from: TabId; picked: string | null; showAll: boolean }
   /** What they've switched to. */

@@ -52,6 +52,24 @@ export function Group({ children, gap = 1, label }: GroupProps) {
   );
 }
 
+/** A card with its own heading, such as a group of settings. */
+export function TitledCard({ title, detail, children }: { title: string; detail?: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <MuiCard component="section" aria-labelledby={titleId} sx={{ px: 2, pt: 1.5, pb: 0.75 }}>
+      <Typography id={titleId} variant="h6" component="h2" sx={{ pb: detail ? 0 : 1 }}>
+        {title}
+      </Typography>
+      {detail && (
+        <Typography variant="body2" color="textSecondary">
+          {detail}
+        </Typography>
+      )}
+      {children}
+    </MuiCard>
+  );
+}
+
 /** `ribbon` puts a band of colour along the top. Only for a ticket. */
 export function Card({ children, ribbon = false }: { children: ReactNode; ribbon?: boolean }) {
   return (

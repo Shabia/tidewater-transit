@@ -14,11 +14,15 @@ import { NetworkStatus } from "./network-status";
 import { Notifications } from "./notifications";
 import { Pay } from "./pay";
 import { Plan } from "./plan";
+import { ProposedAccount } from "./proposed/account";
 import { CheckAndPay } from "./proposed/check-and-pay";
 import { Disruption, SwitchBar } from "./proposed/disruption";
 import { ProposedHome } from "./proposed/home";
 import { ProposedNetworkStatus } from "./proposed/network-status";
+import { ProposedNotifications } from "./proposed/notifications";
 import { ProposedPlan } from "./proposed/plan";
+import { ProposedResults } from "./proposed/results";
+import { TravelNeeds } from "./proposed/travel-needs";
 import { YourJourney } from "./proposed/your-journey";
 import { Results } from "./results";
 import { SavedTrips } from "./saved-trips";
@@ -67,6 +71,10 @@ const proposed: Screens<ProposedState, ProposedAction> = {
   ...current,
   home: { ...current.home, Body: ProposedHome },
   plan: { title: "Plan a journey", Body: ProposedPlan },
+  results: { title: "Journeys", Body: ProposedResults },
+  account: { title: "Account", Body: ProposedAccount },
+  notifications: { title: "Notifications", Body: ProposedNotifications },
+  travelNeeds: { title: "Travel needs", Body: TravelNeeds },
   networkStatus: { title: "Network status", Body: ProposedNetworkStatus, readOnly: true },
   disruption: { title: ({ tripId }, state) => findTrip(state, tripId)?.name ?? "Your trip", Body: Disruption, Bar: SwitchBar },
   yourJourney: { title: "Your journey", Body: YourJourney },

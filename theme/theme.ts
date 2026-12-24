@@ -106,6 +106,7 @@ export const theme = createTheme({
       },
     },
     MuiRadio: { styleOverrides: { root: { color: color.controlBorder } } },
+    MuiCheckbox: { styleOverrides: { root: { color: color.controlBorder } } },
     MuiChip: {
       styleOverrides: {
         root: {

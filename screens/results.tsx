@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { Beside, Group } from "@/components/ui/layout";
 import { ScreenBody } from "@/components/ui/section";
@@ -11,9 +12,15 @@ import type { ScreenProps } from "./types";
 
 const describeChanges = ({ legs }: Journey) => (legs.length === 1 ? "Direct" : `1 change at ${legs[0].to}`);
 
-export function Results({ screen, state, dispatch }: ScreenProps<"results">) {
+type ResultsProps = ScreenProps<"results"> & {
+  /** The journeys to list, if some are hidden or in a different order. `note` says so. */
+  journeys?: readonly Journey[];
+  note?: ReactNode;
+};
+
+export function Results({ screen, state, dispatch, journeys, note }: ResultsProps) {
   const { from, to, day, time } = screen;
-  const journeys = findJourneys(from, to, time);
+  const listed = journeys ?? findJourneys(from, to, time);
   const saved = Boolean(findSavedTrip(state, { from, to }));
 
   return (
@@ -35,9 +42,9 @@ export function Results({ screen, state, dispatch }: ScreenProps<"results">) {
           {day}, leaving after {formatTime(time)}
         </Text>
       </Beside>
-      {journeys.length === 0 && <Text secondary>No more journeys that day. Try an earlier time or tomorrow.</Text>}
+      {listed.length === 0 && !note && <Text secondary>No more journeys that day. Try an earlier time or tomorrow.</Text>}
       <Group>
-        {journeys.map((journey) => (
+        {listed.map((journey) => (
           <JourneyCard
             key={`${journey.departs}/${journey.arrives}`}
             leaves={formatTime(journey.departs)}
@@ -49,6 +56,7 @@ export function Results({ screen, state, dispatch }: ScreenProps<"results">) {
           />
         ))}
       </Group>
+      {note}
     </ScreenBody>
   );
 }

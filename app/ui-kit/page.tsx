@@ -10,11 +10,12 @@ import { SelectField, TimeField } from "@/components/ui/fields";
 import { IconButton } from "@/components/ui/icon-button";
 import { JourneyChoice } from "@/components/ui/journey-choice";
 import { JourneyTimesCard } from "@/components/ui/journey-times";
-import { Beside, Card, Columns, Group } from "@/components/ui/layout";
+import { Beside, Card, Columns, Group, TitledCard } from "@/components/ui/layout";
 import { LinkList } from "@/components/ui/link-list";
 import { MessagePanel } from "@/components/ui/message-panel";
 import { NoticeBar } from "@/components/ui/notice-bar";
 import { Pill } from "@/components/ui/pill";
+import { PillBar } from "@/components/ui/pill-bar";
 import { RowList } from "@/components/ui/row-list";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { ActionBar, Section } from "@/components/ui/section";
@@ -24,6 +25,7 @@ import { TabBar } from "@/components/ui/tab-bar";
 import { Tabs } from "@/components/ui/tabs";
 import { JourneyCard, TicketCard, TripCard } from "@/components/ui/tap-card";
 import { Text } from "@/components/ui/text";
+import { TickList } from "@/components/ui/tick-list";
 import { Toggle } from "@/components/ui/toggle";
 import { stops } from "@/data/network";
 import { findJourneys } from "@/lib/find-journeys";
@@ -114,6 +116,9 @@ export default function UiKit() {
   const [version, setVersion] = useState<"current" | "proposed">("proposed");
   const [stop, setStop] = useState("Northquay");
   const [time, setTime] = useState("07:40");
+  const [way, setWay] = useState<"push" | "inApp" | "off">("push");
+  const [ticked, setTicked] = useState({ saved: true, recent: false, stepFree: true });
+  const tick = (id: keyof typeof ticked, on: boolean) => setTicked({ ...ticked, [id]: on });
   const [journey, setJourney] = useState<string | null>("bus");
 
   return (
@@ -261,6 +266,32 @@ export default function UiKit() {
             onChange={setTicket}
           />
         </div>
+
+        <Section title="Settings">
+          <TitledCard title="Example alerts" detail="Off keeps the ticks, but they can’t be changed">
+            <PillBar
+              label="Example alerts"
+              options={[
+                { id: "push", title: "Push" },
+                { id: "inApp", title: "In app only" },
+                { id: "off", title: "Off" },
+              ]}
+              selected={way}
+              onSelect={setWay}
+            />
+            <TickList<keyof typeof ticked>
+              label="Example tick boxes"
+              options={[
+                { id: "saved", title: "Saved journeys" },
+                { id: "stepFree", title: "Only show step free journeys", icon: "stepFree" },
+              ]}
+              ticked={ticked}
+              onTick={tick}
+              disabled={way === "off"}
+            />
+            <TickList<keyof typeof ticked> row label="Example tick boxes in a row" options={[{ id: "recent", title: "Recent journeys" }]} ticked={ticked} onTick={tick} />
+          </TitledCard>
+        </Section>
 
         <Section title="Lists">
           <LinkList

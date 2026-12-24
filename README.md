@@ -3,7 +3,7 @@
 A clickable web prototype of the Tidewater Transit app, with two versions at one address. Everything in it is sample data.
 
 - **Current version** is the app as it is today.
-- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the alerts on Home the page that shows other ways to travel, and switching to one of them.
+- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the alerts on Home the page that shows other ways to travel, switching to one of them, and the settings for alerts and travel needs.
 
 **Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
 
@@ -39,6 +39,21 @@ The proposed update has demo controls under the pill. On a real phone, the Demo 
 - **Phone** shows the app, the lock screen or the phone's home screen. The last two aren't built yet.
 
 The sample disruptions are in `data/disruptions.ts`, the rules are in `lib/disruptions.ts` and the words are in `lib/words.ts`. The colours are together under `disruption` in `theme/tokens.ts`.
+
+## Travel needs
+
+Three of the eight choices in Account, Travel needs change something:
+
+- **Only show step free journeys** hides the others, in Plan's results and on the disruption page. The sample data says which lines are step free
+- **Put my usual line first** and **Fewer changes** change the order. Journeys a ticket covers still come first on the disruption page. In the sample data, these two only make a difference in some of Plan's results
+
+The other five only save the choice. They're ideas that need data we don't have:
+
+- Less walking
+- Staff to help
+- Toilets
+- Machines that take cards
+- Machines that take cash
 
 ## UI kit
 

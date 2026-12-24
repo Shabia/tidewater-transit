@@ -78,3 +78,5 @@ export function journeyForScreenReaders(journey: OfferedJourney) {
     .filter(Boolean)
     .join(", ");
 }
+
+export const needsChosen = (count: number) => (count === 0 ? "None chosen" : `${count} chosen`);

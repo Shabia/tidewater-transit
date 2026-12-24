@@ -22,3 +22,10 @@ export const noNeeds = Object.fromEntries(needIds.map((id) => [id, false])) as T
 
 export type Settings = { notifications: NotificationSettings; needs: TravelNeeds };
 export const initialSettings: Settings = { notifications: initialNotifications, needs: noNeeds };
+
+/** How many are ticked. */
+export const countNeeds = (needs: TravelNeeds) => Object.values(needs).filter(Boolean).length;
+
+export type Panel = keyof NotificationSettings;
+/** Every tick box, in either panel. */
+export type NotificationField = Exclude<keyof NotificationSettings["disruptions"] | keyof NotificationSettings["general"], "how">;

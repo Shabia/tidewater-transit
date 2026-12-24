@@ -16,7 +16,7 @@ import {
 import { hasNextStep, type Demo, type LockStyle, type PhoneView } from "./demo";
 import type { Switch } from "./disruptions";
 import { findOffer, findTrip, pickedJourney } from "./my-trips";
-import { initialSettings, type Settings } from "./settings";
+import { initialSettings, type NeedId, type NotificationField, type Panel, type Settings, type WayToTell } from "./settings";
 import { singleFor } from "./tickets";
 
 /** The app's own state, plus what only the proposed update has. */
@@ -43,7 +43,10 @@ type OwnAction =
   /** Switches to the journey that's picked, or opens Check and pay if it needs a ticket. */
   | { type: "switchJourney" }
   | { type: "payAndSwitch" }
-  | { type: "switchBack"; tripId: string };
+  | { type: "switchBack"; tripId: string }
+  | { type: "setWayToTell"; panel: Panel; how: WayToTell }
+  | { type: "tickNotification"; panel: Panel; field: NotificationField; on: boolean }
+  | { type: "setNeed"; id: NeedId; on: boolean };
 export type ProposedAction = Action | OwnAction;
 
 const ownActions: Record<OwnAction["type"], true> = {
@@ -58,6 +61,9 @@ const ownActions: Record<OwnAction["type"], true> = {
   switchJourney: true,
   payAndSwitch: true,
   switchBack: true,
+  setWayToTell: true,
+  tickNotification: true,
+  setNeed: true,
 };
 /** Whether the current version can do this too. */
 export const isAppAction = (action: ProposedAction): action is Action => !Object.hasOwn(ownActions, action.type);
@@ -75,7 +81,6 @@ const ticketsFor = (situation: SituationId) => {
   return usesValleyLine ? [...initialState.tickets, { ...valleyDayTicket, id: initialState.tickets.length + 1 }] : initialState.tickets;
 };
 
-type DisruptionScreen = Extract<Screen, { name: "disruption" }>;
 const tripPages: readonly Screen["name"][] = ["disruption", "yourJourney", "checkAndPay"];
 
 /** Every tab as it was before they opened a page about a disrupted trip. */
@@ -90,10 +95,16 @@ function openInPlan(state: ProposedState, page: Screen): ProposedState {
   return moveTo({ ...state, tab: "plan", stacks: { ...stacks, plan: [...stacks.plan, page] } }, "top");
 }
 
-/** Changes the disruption page that's open in the Plan tab. */
-function editDisruption(state: ProposedState, changes: Partial<DisruptionScreen>): ProposedState {
-  const edit = (screen: Screen) => (screen.name === "disruption" ? { ...screen, ...changes } : screen);
-  return { ...state, stacks: setStack(state, "plan", state.stacks.plan.map(edit)) };
+/** Changes the page that's open. */
+const editScreen = (state: ProposedState, edited: Screen): ProposedState => ({
+  ...state,
+  stacks: setStack(state, state.tab, [...currentStack(state).slice(0, -1), edited]),
+});
+
+/** Showing all journeys only lasts while they're on the page. */
+function withStepFreeOnly(state: ProposedState): ProposedState {
+  const screen = currentScreen(state);
+  return "showAll" in screen && screen.showAll ? editScreen(state, { ...screen, showAll: false }) : state;
 }
 
 const switchTo = (state: ProposedState, tripId: string, journeyId: string, paid: boolean) =>
@@ -166,12 +177,17 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       );
     }
 
-    case "pickJourney":
-      return editDisruption(state, { picked: action.journeyId });
+    case "pickJourney": {
+      const screen = currentScreen(state);
+      return screen.name === "disruption" ? editScreen(state, { ...screen, picked: action.journeyId }) : state;
+    }
 
-    case "showAllJourneys":
+    case "showAllJourneys": {
+      const screen = currentScreen(state);
+      if (screen.name !== "disruption" && screen.name !== "results") return state;
       // The button goes, so focus moves to the title instead of being lost.
-      return moveTo(editDisruption(state, { showAll: true }), "stay");
+      return moveTo(editScreen(state, { ...screen, showAll: true }), "stay");
+    }
 
     case "switchJourney": {
       const screen = currentScreen(state);
@@ -204,8 +220,23 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       return goBack(state) ?? { ...reducer(state, action), ...own };
 
     case "selectTab":
-      // Showing all journeys only lasts while they're on the page.
-      return { ...reducer(editDisruption(state, { showAll: false }), action), ...own };
+      return { ...reducer(withStepFreeOnly(state), action), ...own };
+
+    case "setWayToTell": {
+      const { panel, how } = action;
+      const notifications = { ...settings.notifications, [panel]: { ...settings.notifications[panel], how } };
+      return { ...state, settings: { ...settings, notifications } };
+    }
+
+    case "tickNotification": {
+      const { panel, field, on } = action;
+      if (!Object.hasOwn(settings.notifications[panel], field)) return state;
+      const notifications = { ...settings.notifications, [panel]: { ...settings.notifications[panel], [field]: on } };
+      return { ...state, settings: { ...settings, notifications } };
+    }
+
+    case "setNeed":
+      return { ...state, settings: { ...settings, needs: { ...settings.needs, [action.id]: action.on } } };
 
     case "reset":
       return { ...reducer(state, action), demo: initialProposed.demo, settings: initialSettings, switches: {}, say: null };
