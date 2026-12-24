@@ -1,0 +1,77 @@
+.screen {
+  flex: 1;
+  min-height: 0;
+  padding: calc(var(--space) * 7) calc(var(--space) * 3) calc(var(--space) * 3);
+  overflow-y: auto;
+  background: var(--phone-home);
+}
+
+/* The bar at the top of the phone is part of its home screen. */
+div:has(> .screen) {
+  background: var(--phone-home);
+}
+
+.apps {
+  display: grid;
+  /* Four across, or fewer when large text needs the room. */
+  grid-template-columns: repeat(auto-fit, minmax(max(62px, 4.4rem), 1fr));
+  gap: 28px 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.23;
+}
+
+.ours {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+}
+
+.icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+}
+
+.badge {
+  position: absolute;
+  top: -8px;
+  left: calc(50% + 13px);
+  box-sizing: border-box;
+  min-width: 26px;
+  padding: 0 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--color-surface);
+  text-align: center;
+  background: var(--color-error);
+  border-radius: 13px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

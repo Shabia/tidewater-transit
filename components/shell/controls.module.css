@@ -8,6 +8,8 @@
 
 .row {
   display: flex;
+  /* Onto two lines when large text needs the room. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: calc(var(--space) / 2);

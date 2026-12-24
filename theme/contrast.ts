@@ -1,6 +1,6 @@
 import { tokens } from "./tokens";
 
-const { color, disruption, ribbon } = tokens;
+const { color, disruption, phone, ribbon } = tokens;
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((start) => {
@@ -45,6 +45,9 @@ export function checkContrast() {
     { what: "Orange button edges", on: "alerts", ratio: contrast(disruption.actionEdge, disruption.alertPanel), needs: CONTROL },
     { what: "Orange button edges", on: "cards", ratio: contrast(disruption.actionEdge, color.surface), needs: CONTROL },
     { what: "Focus ring", on: "alerts", ratio: contrast(color.focus, disruption.alertPanel), needs: CONTROL },
+    { what: "White text", on: "the top of the lock screen", ratio: contrast(phone.lockText, phone.lockTop), needs: TEXT },
+    { what: "White text", on: "the middle of the lock screen", ratio: contrast(phone.lockText, phone.lockMiddle), needs: TEXT },
+    { what: "App names", on: "the phone’s home screen", ratio: contrast(color.text, phone.home), needs: TEXT },
     { what: "Ticket valid", on: "its label", ratio: contrast(disruption.goodText, disruption.good), needs: TEXT },
     { what: "New ticket", on: "its label", ratio: contrast(disruption.cautionText, disruption.caution), needs: TEXT },
     ...onAll("Field and radio edges", color.controlBorder, CONTROL),

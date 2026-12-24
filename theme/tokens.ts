@@ -46,6 +46,26 @@ export const tokens = {
     caution: "#ffe2c4",
     cautionText: "#9a4d00",
   },
+  /** The lock screen and the phone's home screen, outside the app. */
+  phone: {
+    lockTop: "#0c3b3d",
+    lockMiddle: "#00666a",
+    lockBottom: "#2b8a86",
+    lockText: "#ffffff",
+    /** The edge of an alert that's behind another one. */
+    alertBehind: "#b9d3d1",
+    home: "#eef1f3",
+    icon: { sky: "#00666a", farWave: "#7accc2", nearWave: "#bfe7de", buoy: "#ff9f43" },
+    otherApps: {
+      Calendar: "#d9dde3",
+      Photos: "#c9d3dd",
+      Maps: "#d3dccf",
+      Music: "#dcd3dc",
+      Notes: "#e3ddcb",
+      Weather: "#cbd9e3",
+      Mail: "#d5d8dd",
+    },
+  },
   /** The band of colour, as flat shapes in a space 390 wide and 180 tall. `line` draws a line that wide instead of filling. */
   ribbon: [
     { d: "M96 0C150 54 214 18 268 58S350 106 390 98V0Z", fill: "#bfe5df" },

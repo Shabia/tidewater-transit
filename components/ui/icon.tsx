@@ -2,6 +2,7 @@ import Accessible from "@mui/icons-material/Accessible";
 import AccountCircle from "@mui/icons-material/AccountCircleOutlined";
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import Check from "@mui/icons-material/Check";
+import CheckCircle from "@mui/icons-material/CheckCircle";
 import ChevronRight from "@mui/icons-material/ChevronRight";
 import ConfirmationNumber from "@mui/icons-material/ConfirmationNumberOutlined";
 import Close from "@mui/icons-material/Close";
@@ -11,6 +12,7 @@ import Directions from "@mui/icons-material/DirectionsOutlined";
 import DirectionsWalk from "@mui/icons-material/DirectionsWalk";
 import DirectionsBus from "@mui/icons-material/DirectionsBusOutlined";
 import ErrorFilled from "@mui/icons-material/Error";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 import History from "@mui/icons-material/History";
 import Home from "@mui/icons-material/HomeOutlined";
 import Info from "@mui/icons-material/InfoOutlined";
@@ -45,7 +47,9 @@ const icons = {
   close: Close,
   delete: Delete,
   direct: TrendingFlat,
+  expand: ExpandMore,
   forward: ChevronRight,
+  good: CheckCircle,
   history: History,
   home: Home,
   info: Info,

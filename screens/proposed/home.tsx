@@ -10,25 +10,16 @@ import { Text } from "@/components/ui/text";
 import { findSituation } from "@/data/disruptions";
 import { isSameTrip, type Trip } from "@/lib/app-state";
 import { listRoutes, summariseRoutes } from "@/lib/disruptions";
-import { homeAlerts, journeysToday, myTrips, type SwitchedTrip, type TripNow } from "@/lib/my-trips";
+import { homeAlerts, journeysToday, myTrips, type SwitchedTrip } from "@/lib/my-trips";
 import { clockFor } from "@/lib/demo";
 import { formatTime } from "@/lib/time";
 import * as words from "@/lib/words";
 import { homeTabs, nextDepartures } from "../home";
 import { NoSavedTrips } from "../no-saved-trips";
 import type { ProposedProps } from "../types";
+import { LateAlert, OtherWays, type TripProps } from "./alerts";
 
 type HomeProps = Pick<ProposedProps<"home">, "state" | "dispatch">;
-type TripProps = Pick<HomeProps, "dispatch"> & { trip: TripNow };
-
-function OtherWays({ trip, dispatch }: TripProps) {
-  if (!trip.hasOtherWays) return <Text bold>{words.NO_OTHER_WAY}</Text>;
-  return (
-    <Button kind="attention" compact label={`See other ways for ${trip.name}`} onClick={() => dispatch({ type: "openTrip", tripId: trip.id })}>
-      See other ways
-    </Button>
-  );
-}
 
 export function SwitchBack({ trip, dispatch }: TripProps) {
   return (
@@ -55,13 +46,7 @@ function Alerts({ state, dispatch }: HomeProps) {
   const late = homeAlerts(state);
   if (late.length === 0) return null;
   if (late.length > 1) return <MessagePanel tone="alert" icon="alert" label="Disruption" title={words.tripsDisrupted(late.length)} />;
-  const [trip] = late;
-  return (
-    <MessagePanel tone="alert" icon="alert" label="Disruption" title={words.lateTitle(trip)}>
-      <Text>{words.reason(trip)}</Text>
-      <OtherWays trip={trip} dispatch={dispatch} />
-    </MessagePanel>
-  );
+  return <LateAlert trip={late[0]} dispatch={dispatch} />;
 }
 
 /** One of their trips that's affected. With alerts off, it only shows when the trains will really leave. */

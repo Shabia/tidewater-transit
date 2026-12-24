@@ -15,6 +15,7 @@ import { Notifications } from "./notifications";
 import { Pay } from "./pay";
 import { Plan } from "./plan";
 import { ProposedAccount } from "./proposed/account";
+import { InAppAlert } from "./proposed/alerts";
 import { CheckAndPay } from "./proposed/check-and-pay";
 import { Disruption, SwitchBar } from "./proposed/disruption";
 import { ProposedHome } from "./proposed/home";
@@ -83,6 +84,10 @@ const proposed: Screens<ProposedState, ProposedAction> = {
 
 const screens = { current, proposed };
 
+type Top<State, Act> = (props: { state: State; dispatch: Dispatch<Act> }) => ReactNode;
+/** What goes above the body of every screen. */
+const tops: Partial<Record<Version, Top<ProposedState, ProposedAction>>> = { proposed: InAppAlert };
+
 export const hasScreen = (version: Version, name: ScreenName) => screens[version][name] !== undefined;
 
 /** The title, body and settings for whichever screen is open. */
@@ -90,6 +95,7 @@ export function lookUpScreen<Name extends ScreenName>(version: Version, screen: 
   // Each version is only ever given its own state.
   const entry = (screens[version][screen.name] ?? screens[version].home) as unknown as Entry<Name, AppState, ProposedAction>;
   const { title: entryTitle, pageTitle, Body, Bar, readOnly = false, greeting } = entry;
+  const Top = tops[version] as Top<AppState, ProposedAction> | undefined;
   const title = typeof entryTitle === "function" ? entryTitle(screen, state) : entryTitle;
-  return { title, pageTitle: pageTitle ?? title, Body, Bar, readOnly, greeting };
+  return { title, pageTitle: pageTitle ?? title, Body, Bar, Top, readOnly, greeting };
 }

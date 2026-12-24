@@ -80,3 +80,6 @@ export function journeyForScreenReaders(journey: OfferedJourney) {
 }
 
 export const needsChosen = (count: number) => (count === 0 ? "None chosen" : `${count} chosen`);
+
+export const sentAgo = (sentAt: number, clock: number) => (sentAt === clock ? "now" : `${clock - sentAt} min ago`);
+export const newAlerts = (count: number) => `${count} new ${count === 1 ? "alert" : "alerts"}`;

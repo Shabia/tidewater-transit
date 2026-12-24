@@ -135,8 +135,8 @@ export function readProposedState(saved: string | null): ProposedState | null {
   const app = readSavedState(saved);
   if (!app) return null;
   const state: ProposedState = { ...(app as ProposedState), say: null };
-  const { demo, settings, switches } = state;
-  if (!isDemo(demo) || !isSettings(settings) || !isSwitches(switches)) return null;
+  const { demo, settings, switches, closedAlerts } = state;
+  if (!isDemo(demo) || !isSettings(settings) || !isSwitches(switches) || !listOf(isText)(closedAlerts)) return null;
   if (demo.phase !== initialProposed.demo.phase && !hasNextStep(demo)) return null;
   if (!Object.keys(switches).every((tripId) => findTrip(state, tripId)?.switched)) return null;
   return Object.values(state.stacks).flat().every((screen) => canOpen(state, screen)) ? state : null;

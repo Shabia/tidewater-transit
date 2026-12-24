@@ -58,7 +58,7 @@ export const makePrototypeReducer =
         const open = <State extends AppState>(app: State) => openSameScreen(apps[version], app, (name) => hasScreen(to, name));
         return to === "current"
           ? { version: to, apps: { ...apps, current: open(apps.current) } }
-          : { version: to, apps: { ...apps, proposed: open(apps.proposed) } };
+          : { version: to, apps: { ...apps, proposed: { ...open(apps.proposed), say: null } } };
       }
 
       case "app":

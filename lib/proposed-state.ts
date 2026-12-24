@@ -25,6 +25,8 @@ export type ProposedState = AppState & {
   settings: Settings;
   /** What they've switched to today, by trip. The saved trips themselves never change. */
   switches: Record<string, Switch>;
+  /** Trips whose alert inside the app has been closed. It doesn't come back for the same disruption. */
+  closedAlerts: string[];
   /** Something to read out without moving focus. Each new object is read, even if its words are the same. */
   say: { text: string } | null;
 };
@@ -46,7 +48,13 @@ type OwnAction =
   | { type: "switchBack"; tripId: string }
   | { type: "setWayToTell"; panel: Panel; how: WayToTell }
   | { type: "tickNotification"; panel: Panel; field: NotificationField; on: boolean }
-  | { type: "setNeed"; id: NeedId; on: boolean };
+  | { type: "setNeed"; id: NeedId; on: boolean }
+  /** Closes the alert inside the app. */
+  | { type: "closeAlert"; tripId: string }
+  /** Taps an alert on the lock screen. */
+  | { type: "openAlert"; tripId: string }
+  /** Taps the app's icon on the phone's home screen. */
+  | { type: "openApp" };
 export type ProposedAction = Action | OwnAction;
 
 const ownActions: Record<OwnAction["type"], true> = {
@@ -64,6 +72,9 @@ const ownActions: Record<OwnAction["type"], true> = {
   setWayToTell: true,
   tickNotification: true,
   setNeed: true,
+  closeAlert: true,
+  openAlert: true,
+  openApp: true,
 };
 /** Whether the current version can do this too. */
 export const isAppAction = (action: ProposedAction): action is Action => !Object.hasOwn(ownActions, action.type);
@@ -73,6 +84,7 @@ export const initialProposed: ProposedState = {
   demo: { situation: "one", phase: "start", view: "app", lockStyle: "iphone" },
   settings: initialSettings,
   switches: {},
+  closedAlerts: [],
   say: null,
 };
 
@@ -107,6 +119,23 @@ function withStepFreeOnly(state: ProposedState): ProposedState {
   return "showAll" in screen && screen.showAll ? editScreen(state, { ...screen, showAll: false }) : state;
 }
 
+/** Shows another part of the phone. Anything already read out isn't read again when the app comes back. */
+const showPhone = (state: ProposedState, view: PhoneView): ProposedState => ({ ...state, demo: { ...state.demo, view }, say: null });
+
+/** Opens the app at Home, from outside it. */
+const openHome = (state: ProposedState): ProposedState =>
+  moveTo({ ...showPhone(state, "app"), tab: "home", stacks: setStack(state, "home", initialState.stacks.home) }, "top");
+
+/** Opens the page about a trip: what they've switched to, or the disruption. */
+function openTrip(state: ProposedState, tripId: string): ProposedState {
+  const trip = findTrip(state, tripId);
+  if (!trip) return state;
+  return openInPlan(
+    state,
+    trip.switched ? { name: "yourJourney", tripId } : { name: "disruption", tripId, from: state.tab, picked: null, showAll: false },
+  );
+}
+
 const switchTo = (state: ProposedState, tripId: string, journeyId: string, paid: boolean) =>
   openInPlan(
     { ...state, switches: { ...state.switches, [tripId]: { journeyId, phase: state.demo.phase, paid } } },
@@ -138,9 +167,9 @@ function goBack(state: ProposedState): ProposedState | null {
 }
 
 export function proposedReducer(state: ProposedState, action: ProposedAction): ProposedState {
-  const { demo, settings, switches, say } = state;
+  const { demo, settings, switches, closedAlerts, say } = state;
   /** What only the proposed update has, unchanged. */
-  const own = { demo, settings, switches, say };
+  const own = { demo, settings, switches, closedAlerts, say };
   switch (action.type) {
     case "setSituation": {
       const { situation } = action;
@@ -151,6 +180,7 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
         demo: { ...initialProposed.demo, situation },
         settings,
         switches: {},
+        closedAlerts: [],
         say: null,
       };
     }
@@ -162,20 +192,13 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       return hasNextStep(demo) && demo.phase !== "ended" ? { ...state, demo: { ...demo, phase: "ended" } } : state;
 
     case "setView":
-      return { ...state, demo: { ...demo, view: action.view } };
+      return showPhone(state, action.view);
 
     case "setLockStyle":
       return { ...state, demo: { ...demo, lockStyle: action.style } };
 
-    case "openTrip": {
-      const { tripId } = action;
-      const trip = findTrip(state, tripId);
-      if (!trip) return state;
-      return openInPlan(
-        state,
-        trip.switched ? { name: "yourJourney", tripId } : { name: "disruption", tripId, from: state.tab, picked: null, showAll: false },
-      );
-    }
+    case "openTrip":
+      return openTrip(state, action.tripId);
 
     case "pickJourney": {
       const screen = currentScreen(state);
@@ -235,11 +258,21 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       return { ...state, settings: { ...settings, notifications } };
     }
 
+    case "closeAlert":
+      // The button goes, so focus moves to the title instead of being lost.
+      return moveTo({ ...state, closedAlerts: [...closedAlerts, action.tripId] }, "stay");
+
+    case "openAlert":
+      return openTrip(openHome(state), action.tripId);
+
+    case "openApp":
+      return openHome(state);
+
     case "setNeed":
       return { ...state, settings: { ...settings, needs: { ...settings.needs, [action.id]: action.on } } };
 
     case "reset":
-      return { ...reducer(state, action), demo: initialProposed.demo, settings: initialSettings, switches: {}, say: null };
+      return { ...reducer(state, action), demo: initialProposed.demo, settings: initialSettings, switches: {}, closedAlerts: [], say: null };
 
     default: {
       const next = reducer(state, action);

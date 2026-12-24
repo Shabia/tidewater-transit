@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { findSituation } from "@/data/disruptions";
+import { phoneClock } from "@/lib/alerts";
 import { currentScreen, initialState } from "@/lib/app-state";
-import { clockFor } from "@/lib/demo";
+import { clockFor, type PhoneView } from "@/lib/demo";
 import { initialProposed, type ProposedAction } from "@/lib/proposed-state";
 import { initialPrototype, makePrototypeReducer, type Prototype as PrototypeState, type Version } from "@/lib/prototype";
 import { loadCurrent, loadProposed, loadVersion, saveApp, saveVersion } from "@/lib/saved-state";
@@ -12,8 +13,9 @@ import { hasScreen, lookUpScreen } from "@/screens";
 import { AppShell } from "./app-shell";
 import { Controls, versionNames } from "./controls";
 import type { DemoActions } from "./demo-controls";
+import { LockScreen } from "./lock-screen";
 import { PhoneFrame } from "./phone-frame";
-import styles from "./prototype.module.css";
+import { PhoneHome } from "./phone-home";
 import type { StatusText } from "./status-message";
 
 const reducer = makePrototypeReducer(hasScreen);
@@ -104,17 +106,24 @@ export function Prototype() {
   const controls = (
     <Controls version={version} onSwitch={switchTo} onReset={reset} message={message} demo={demo} demoActions={demoActions} />
   );
-  const outsideApp = version === "proposed" && demo.view !== "app";
+  const { proposed } = apps;
+  const view = version === "proposed" ? demo.view : "app";
+  const clocks: Record<PhoneView, number | null> = {
+    app: version === "proposed" ? clockFor(demo) : NOW,
+    lockScreen: null,
+    homeScreen: phoneClock(proposed),
+  };
+  const titles: Record<PhoneView, string> = { app: nameScreen(prototype), lockScreen: "Lock screen", homeScreen: "Phone home screen" };
 
   return (
-    <PhoneFrame controls={controls} clock={version === "proposed" ? clockFor(demo) : NOW}>
+    <PhoneFrame controls={controls} clock={clocks[view]}>
       {/* React moves this to the head. The layout sets no title, because Next would write it over this one. */}
-      <title>{`${nameScreen(prototype)}, ${versionNames[version]}, Tidewater Transit`}</title>
+      <title>{`${titles[view]}, ${versionNames[version]}, Tidewater Transit`}</title>
+      {view === "lockScreen" && <LockScreen state={proposed} onOpen={(tripId) => act({ type: "openAlert", tripId })} />}
+      {view === "homeScreen" && <PhoneHome state={proposed} onOpen={() => act({ type: "openApp" })} />}
       {/* The key starts the other version afresh, at the top of the screen. */}
-      {outsideApp ? (
-        <main className={styles.later}>{demo.view === "lockScreen" ? "The lock screen" : "The phone’s home screen"} comes in stage 6.</main>
-      ) : (
-        <AppShell key={version} version={version} state={apps[version]} dispatch={act} say={version === "proposed" ? apps.proposed.say : null} />
+      {view === "app" && (
+        <AppShell key={version} version={version} state={apps[version]} dispatch={act} say={version === "proposed" ? proposed.say : null} />
       )}
     </PhoneFrame>
   );

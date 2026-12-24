@@ -20,6 +20,9 @@ export const ActionBar = ({ children }: { children: ReactNode }) => (
   <Box sx={{ flexShrink: 0, px: 2, py: 1.5, borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>{children}</Box>
 );
 
+/** Something above the body of a screen, such as an alert. */
+export const TopOfScreen = ({ children }: { children: ReactNode }) => <Box sx={{ px: 2, pt: 2 }}>{children}</Box>;
+
 /** The padded body of a screen. */
 export function ScreenBody({ children }: { children: ReactNode }) {
   return (
