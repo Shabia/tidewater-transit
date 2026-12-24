@@ -5,7 +5,7 @@ A clickable web prototype of the Tidewater Transit app, with two versions at one
 - **Current version** is the app as it is today.
 - **Proposed update** adds help with disruptions. It tells people when their own trips are late, shows other ways to get there, and lets them switch for the day and switch back. Everyone chooses how they're told, and what they need from a journey, in Account.
 
-**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. The proposed update is built, on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
+**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. The proposed update was built on the `disruption-feature` branch, and both versions are live. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
 
 ## Run it
 
