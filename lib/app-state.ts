@@ -39,7 +39,9 @@ export type Screen =
   | { name: "notifications" }
   | { name: "paymentCard" }
   | { name: "help" }
-  | { name: "networkStatus" };
+  | { name: "networkStatus" }
+  /** Only in the proposed update. `from` is the tab it was opened from, so Back can return there. */
+  | { name: "disruption"; tripId: string; from: TabId; picked: string | null; showAll: boolean };
 
 /** A short confirmation above the tabs. */
 export type Notice = {
@@ -61,7 +63,7 @@ export type AppState = {
   planForm: PlanForm;
   notice: Notice | null;
   /** Counts moves between screens, so the shell knows when to announce one and where to scroll. */
-  move: { count: number; to: "top" | "remembered" };
+  move: { count: number; to: "top" | "remembered" | "stay" };
 };
 
 export type Action =
@@ -107,17 +109,17 @@ const MAX_RECENT_TRIPS = 3;
 export const currentStack = (state: AppState) => state.stacks[state.tab];
 export const currentScreen = (state: AppState) => currentStack(state)[currentStack(state).length - 1];
 
-type Trip = { from: string; to: string };
-const isSameTrip = (a: Trip, b: Trip) => a.from === b.from && a.to === b.to;
+export type Trip = { from: string; to: string };
+export const isSameTrip = (a: Trip, b: Trip) => a.from === b.from && a.to === b.to;
 export const findSavedTrip = (state: AppState, trip: Trip) => state.savedTrips.find((saved) => isSameTrip(saved, trip));
 
-const routeName = ({ from, to }: Trip) => `${from} to ${to}`;
+export const routeName = ({ from, to }: Trip) => `${from} to ${to}`;
 const nextId = (items: readonly { id: number }[]) => Math.max(0, ...items.map((item) => item.id)) + 1;
 
-const setStack = (state: AppState, tab: TabId, stack: Screen[]) => ({ ...state.stacks, [tab]: stack });
+export const setStack = <State extends AppState>(state: State, tab: TabId, stack: Screen[]) => ({ ...state.stacks, [tab]: stack });
 
 /** Marks a move to another screen, which also clears any confirmation. */
-const moveTo = (state: AppState, to: AppState["move"]["to"]): AppState => ({
+export const moveTo = <State extends AppState>(state: State, to: AppState["move"]["to"]): State => ({
   ...state,
   notice: null,
   move: { count: state.move.count + 1, to },

@@ -15,6 +15,11 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
+/** Something fixed to the bottom of the screen, above the tabs. On a very short screen it comes after everything else instead. */
+export const ActionBar = ({ children }: { children: ReactNode }) => (
+  <Box sx={{ flexShrink: 0, px: 2, py: 1.5, borderTop: 1, borderColor: "divider", bgcolor: "background.paper" }}>{children}</Box>
+);
+
 /** The padded body of a screen. */
 export function ScreenBody({ children }: { children: ReactNode }) {
   return (

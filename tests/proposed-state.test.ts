@@ -68,7 +68,7 @@ describe("the demo controls", () => {
   it("are cleared by reset, along with the settings", () => {
     const changed = run({ type: "setSituation", situation: "two" });
     const reset = proposedReducer({ ...changed, settings: { ...changed.settings, needs: { ...changed.settings.needs, stepFree: true } } }, { type: "reset" });
-    expect({ ...reset, move: null }).toEqual({ ...initialProposed, move: null });
+    expect({ ...reset, move: null, say: null }).toEqual({ ...initialProposed, move: null });
   });
 });
 
@@ -77,7 +77,7 @@ describe("reading what the proposed update saved", () => {
 
   it("returns what was saved", () => {
     const state = run({ type: "setSituation", situation: "two" }, { type: "setLockStyle", style: "android" });
-    expect(read(state)).toEqual(state);
+    expect(read(state)).toEqual({ ...state, say: null });
   });
 
   it.each([

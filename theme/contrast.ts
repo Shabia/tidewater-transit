@@ -1,6 +1,6 @@
 import { tokens } from "./tokens";
 
-const { color, ribbon } = tokens;
+const { color, disruption, ribbon } = tokens;
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((start) => {
@@ -34,6 +34,19 @@ export function checkContrast() {
     { what: "Button text", on: "buttons being pointed at", ratio: contrast(color.onPrimary, color.primaryDark), needs: TEXT },
     { what: "Confirmation text and focus ring", on: "confirmations", ratio: contrast(color.onPrimary, color.text), needs: TEXT },
     ...ribbon.map(({ fill: under }) => ({ what: "Greeting and clock", on: `ribbon colour ${under}`, ratio: contrast(color.text, under), needs: TEXT })),
+    { what: "Text", on: "alerts", ratio: contrast(color.text, disruption.alertPanel), needs: TEXT },
+    { what: "Supporting text", on: "alerts", ratio: contrast(color.textSecondary, disruption.alertPanel), needs: TEXT },
+    { what: "Red text and icons", on: "alerts", ratio: contrast(color.error, disruption.alertPanel), needs: TEXT },
+    { what: "Number on a tab", on: "red", ratio: contrast(color.onPrimary, color.error), needs: TEXT },
+    { what: "Network status icon", on: "red tint", ratio: contrast(color.error, disruption.alertTint), needs: CONTROL },
+    { what: "Network status icon", on: "orange tint", ratio: contrast(disruption.cautionText, disruption.caution), needs: CONTROL },
+    { what: "Button text", on: "orange buttons", ratio: contrast(disruption.actionText, disruption.action), needs: TEXT },
+    { what: "Button text", on: "orange buttons being pointed at", ratio: contrast(disruption.actionText, disruption.actionPointed), needs: TEXT },
+    { what: "Orange button edges", on: "alerts", ratio: contrast(disruption.actionEdge, disruption.alertPanel), needs: CONTROL },
+    { what: "Orange button edges", on: "cards", ratio: contrast(disruption.actionEdge, color.surface), needs: CONTROL },
+    { what: "Focus ring", on: "alerts", ratio: contrast(color.focus, disruption.alertPanel), needs: CONTROL },
+    { what: "Ticket valid", on: "its label", ratio: contrast(disruption.goodText, disruption.good), needs: TEXT },
+    { what: "New ticket", on: "its label", ratio: contrast(disruption.cautionText, disruption.caution), needs: TEXT },
     ...onAll("Field and radio edges", color.controlBorder, CONTROL),
     ...onAll("Outlined button edges", color.accentBorder, CONTROL),
     ...onAll("Focus ring", color.focus, CONTROL),

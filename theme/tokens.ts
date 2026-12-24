@@ -27,6 +27,25 @@ export const tokens = {
     page: "#f3f9f8",
     frame: "#000000",
   },
+  /** Every colour that's only about disruptions, so they can all be changed here. */
+  disruption: {
+    /** The alert on Home, inside the app and on the disruption page. Its icon is the error red. */
+    alertPanel: "#fdeceb",
+    alertEdge: "#efc4c1",
+    /** Behind the Network status icon, when one of their routes is affected. */
+    alertTint: "#fbd5d2",
+    /** See other ways, and the Switch button. */
+    action: "#ff9f43",
+    actionEdge: "#9a4d00",
+    actionText: "#10292b",
+    actionPointed: "#ffb469",
+    /** Ticket valid, and Running again. */
+    good: "#bfe7de",
+    goodText: "#004c50",
+    /** New ticket, and the Network status icon when only other routes are affected. */
+    caution: "#ffe2c4",
+    cautionText: "#9a4d00",
+  },
   /** The band of colour, as flat shapes in a space 390 wide and 180 tall. `line` draws a line that wide instead of filling. */
   ribbon: [
     { d: "M96 0C150 54 214 18 268 58S350 106 390 98V0Z", fill: "#bfe5df" },

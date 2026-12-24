@@ -1,5 +1,5 @@
 import { stops } from "@/data/network";
-import { phases, situationIds } from "@/data/disruptions";
+import { findSituation, phases, situationIds } from "@/data/disruptions";
 import { homeTabIds, initialState, notificationSettings, tabIds, type AppState, type Screen } from "./app-state";
 import { versions, type Version } from "./prototype";
 import { hasNextStep, initialProposed, lockStyles, phoneViews, type ProposedState } from "./proposed-state";
@@ -52,6 +52,7 @@ const screenFields: Record<Screen["name"], Record<string, Check>> = {
   paymentCard: {},
   help: {},
   networkStatus: {},
+  disruption: { tripId: isText, from: oneOf(tabIds), picked: (value) => value === null || isText(value), showAll: isYesOrNo },
 };
 
 const isScreen: Check = (value) =>
@@ -114,7 +115,10 @@ export function readProposedState(saved: string | null): ProposedState | null {
   const { demo, settings } = app as ProposedState;
   if (!isDemo(demo) || !isSettings(settings)) return null;
   if (demo.phase !== initialProposed.demo.phase && !hasNextStep(demo)) return null;
-  return app as ProposedState;
+  const { trips } = findSituation(demo.situation);
+  const isKnown = (screen: Screen) => !("tripId" in screen) || trips.some(({ id }) => id === screen.tripId);
+  if (!Object.values(app.stacks).flat().every(isKnown)) return null;
+  return { ...(app as ProposedState), say: null };
 }
 
 // Change a number when the sample data changes, so everyone starts with the new data.

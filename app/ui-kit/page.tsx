@@ -8,12 +8,18 @@ import { ChoiceList } from "@/components/ui/choice-list";
 import { LineChips, ShortcutChips } from "@/components/ui/chips";
 import { SelectField, TimeField } from "@/components/ui/fields";
 import { IconButton } from "@/components/ui/icon-button";
+import { JourneyChoice } from "@/components/ui/journey-choice";
+import { JourneyTimesCard } from "@/components/ui/journey-times";
 import { Beside, Card, Columns, Group } from "@/components/ui/layout";
 import { LinkList } from "@/components/ui/link-list";
+import { MessagePanel } from "@/components/ui/message-panel";
 import { NoticeBar } from "@/components/ui/notice-bar";
+import { Pill } from "@/components/ui/pill";
 import { RowList } from "@/components/ui/row-list";
 import { ScreenHeader } from "@/components/ui/screen-header";
-import { Section } from "@/components/ui/section";
+import { ActionBar, Section } from "@/components/ui/section";
+import { StatusCard } from "@/components/ui/status-card";
+import { StepFree } from "@/components/ui/step-free";
 import { TabBar } from "@/components/ui/tab-bar";
 import { Tabs } from "@/components/ui/tabs";
 import { JourneyCard, TicketCard, TripCard } from "@/components/ui/tap-card";
@@ -26,7 +32,7 @@ import { checkContrast } from "@/theme/contrast";
 import { tokens } from "@/theme/tokens";
 import styles from "./ui-kit.module.css";
 
-const { color } = tokens;
+const { color, disruption } = tokens;
 
 const colours: readonly { name: string; key: keyof typeof color; use: string }[] = [
   { name: "Main", key: "primary", use: "Buttons, links and the selected tab" },
@@ -43,6 +49,61 @@ const colours: readonly { name: string; key: keyof typeof color; use: string }[]
   { name: "Button edge", key: "accentBorder", use: "Outlined buttons and shortcuts" },
 ];
 
+const disruptionColours: readonly { name: string; key: keyof typeof disruption; use: string }[] = [
+  { name: "Alert", key: "alertPanel", use: "Behind an alert" },
+  { name: "Alert edge", key: "alertEdge", use: "Around an alert" },
+  { name: "Alert tint", key: "alertTint", use: "Network status, when a route they use is affected" },
+  { name: "Action", key: "action", use: "See other ways and Switch" },
+  { name: "Action, lighter", key: "actionPointed", use: "An orange button being pointed at" },
+  { name: "Action edge", key: "actionEdge", use: "Around an orange button" },
+  { name: "Good", key: "good", use: "Ticket valid" },
+  { name: "Good text", key: "goodText", use: "Words on Good" },
+  { name: "Caution", key: "caution", use: "New ticket, and other routes affected" },
+  { name: "Caution text", key: "cautionText", use: "Words and icons on Caution" },
+];
+
+const swatch = (name: string, value: string, use: string) => (
+  <li key={name}>
+    <span className={styles.swatch} style={{ background: value }} />
+    <Text strong>{name}</Text>
+    <Text secondary size="small">
+      {value}
+    </Text>
+    <Text secondary size="small">
+      {use}
+    </Text>
+  </li>
+);
+
+const exampleJourneys = [
+  {
+    id: "bus",
+    name: "Replacement bus, usual route, leaves 07:50, journey time 35 min, arrives 08:25, 20 min late, ticket valid, step free not confirmed",
+    mode: "bus",
+    service: "Replacement bus",
+    label: <Pill tone="plain">Usual route</Pill>,
+    stepFree: false,
+    leaves: "07:50",
+    length: "35 min",
+    arrives: "08:25",
+    late: "20 min late",
+    ticket: { valid: true, words: "Ticket valid" },
+  },
+  {
+    id: "bus7",
+    name: "Bus 7, arrives first, leaves 07:45, journey time 30 min, arrives 08:15, 10 min late, new ticket £2.80, step free",
+    mode: "bus",
+    service: "Bus 7",
+    label: <Pill tone="plain">Arrives first</Pill>,
+    stepFree: true,
+    leaves: "07:45",
+    length: "30 min",
+    arrives: "08:15",
+    late: "10 min late",
+    ticket: { valid: false, words: "New ticket £2.80" },
+  },
+] as const;
+
 const nothing = () => {};
 
 /** Every part of the kit in one place. Not linked from the prototype. */
@@ -53,6 +114,7 @@ export default function UiKit() {
   const [version, setVersion] = useState<"current" | "proposed">("proposed");
   const [stop, setStop] = useState("Northquay");
   const [time, setTime] = useState("07:40");
+  const [journey, setJourney] = useState<string | null>("bus");
 
   return (
     <main className={styles.page}>
@@ -60,19 +122,12 @@ export default function UiKit() {
 
       <Section title="Colour">
         <ul className={styles.swatches}>
-          {colours.map(({ name, key, use }) => (
-            <li key={key}>
-              <span className={styles.swatch} style={{ background: color[key] }} />
-              <Text strong>{name}</Text>
-              <Text secondary size="small">
-                {color[key]}
-              </Text>
-              <Text secondary size="small">
-                {use}
-              </Text>
-            </li>
-          ))}
+          {colours.map(({ name, key, use }) => swatch(name, color[key], use))}
         </ul>
+      </Section>
+
+      <Section title="Colour for disruptions">
+        <ul className={styles.swatches}>{disruptionColours.map(({ name, key, use }) => swatch(name, disruption[key], use))}</ul>
       </Section>
 
       <div className={styles.part}>
@@ -241,6 +296,70 @@ export default function UiKit() {
           <Card>
             <JourneyParts legs={findJourneys("Riverside", "Millbrook", NOW)[0].legs} />
           </Card>
+        </Section>
+
+        <Section title="Alerts">
+          <MessagePanel tone="alert" icon="alert" title="Home to work: 40 min late" label="Example alert" onClose={nothing} closeLabel="Close example alert">
+            <Text>Signal failure, ends around 08:30</Text>
+            <Button kind="attention" compact label="See other ways, example" onClick={nothing}>
+              See other ways
+            </Button>
+          </MessagePanel>
+          <Tabs
+            label="Example tabs with a number"
+            tabs={[
+              { id: "saved", title: "Saved trips", alerts: { count: 1, label: "1 disrupted" } },
+              { id: "recent", title: "Recent trips" },
+            ]}
+            selected={tab}
+            onSelect={setTab}
+          >
+            <StatusCard name="Example trip" detail="Northquay to Harbour Central" status="07:47, 40 min late" late onOpen={nothing}>
+              <Text>Signal failure, ends around 08:30</Text>
+              <Button kind="attention" compact label="See other ways for Example trip" onClick={nothing}>
+                See other ways
+              </Button>
+            </StatusCard>
+          </Tabs>
+          <LinkList
+            items={[
+              { key: "yours", icon: "alert", title: "Network status", detail: "3 of 14 routes affected, 1 yours", onClick: nothing, notice: { tone: "alert", label: "Includes a route you use" } },
+              { key: "others", icon: "alert", title: "Network status", detail: "2 of 14 routes affected", onClick: nothing, notice: { tone: "caution", label: "Other routes affected" } },
+            ]}
+          />
+        </Section>
+
+        <Section title="Journeys to choose from">
+          <JourneyTimesCard
+            mode="rail"
+            service="Your 07:47 train"
+            stepFree
+            leaves="08:27"
+            length="18 min"
+            arrives="08:45"
+            late="40 min late"
+            ticket={{ valid: true, words: "Ticket valid" }}
+          />
+          <JourneyChoice label="Example journeys" journeys={exampleJourneys} picked={journey} onPick={setJourney} />
+          <div className={styles.sample}>
+            <ActionBar>
+              <Button kind="attention" onClick={nothing}>
+                Switch to the 07:50 bus
+              </Button>
+            </ActionBar>
+          </div>
+          <Beside
+            end={
+              <>
+                <StepFree confirmed />
+                <StepFree confirmed={false} />
+              </>
+            }
+          >
+            <Button kind="inline" onClick={nothing}>
+              Show all 3
+            </Button>
+          </Beside>
         </Section>
 
         <Section title="Confirmation">

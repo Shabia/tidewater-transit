@@ -113,7 +113,7 @@ export function Prototype() {
       {outsideApp ? (
         <main className={styles.later}>{demo.view === "lockScreen" ? "The lock screen" : "The phone’s home screen"} comes in stage 6.</main>
       ) : (
-        <AppShell key={version} version={version} state={apps[version]} dispatch={act} />
+        <AppShell key={version} version={version} state={apps[version]} dispatch={act} say={version === "proposed" ? apps.proposed.say : null} />
       )}
     </PhoneFrame>
   );

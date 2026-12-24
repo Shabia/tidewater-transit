@@ -16,6 +16,11 @@ export function Beside({ children, end }: { children: ReactNode; end: ReactNode 
   );
 }
 
+/** Things at either end of a line, or one above the other when there isn't room. */
+export const SpreadOut = ({ children }: { children: ReactNode }) => (
+  <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 1.5 }}>{children}</Box>
+);
+
 /** Two equal columns, or one when there isn't room, such as with large text. */
 export function Columns({ children }: { children: ReactNode }) {
   return (

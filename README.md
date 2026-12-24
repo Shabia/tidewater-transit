@@ -3,7 +3,7 @@
 A clickable web prototype of the Tidewater Transit app, with two versions at one address. Everything in it is sample data.
 
 - **Current version** is the app as it is today.
-- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the sample disruptions and the rules behind them. Its screens are still the same as the current version's.
+- **Proposed update** is where the disruption feature will go. It's being built in stages. So far it has the demo controls, the alerts on Home and the page that shows other ways to travel.
 
 **Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v3`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [its plan](docs/stage-1-plan.md), [the plan for the proposed update](docs/proposed-update-plan.md) and [the AI log](docs/ai-log.md).
 
@@ -38,7 +38,7 @@ The proposed update has demo controls under the pill. On a real phone, the Demo 
 - **What happens next** changes the end time or ends the disruption. It only shows when one saved trip is disrupted.
 - **Phone** shows the app, the lock screen or the phone's home screen. The last two aren't built yet.
 
-The sample disruptions are in `data/disruptions.ts`, and the rules are in `lib/disruptions.ts`.
+The sample disruptions are in `data/disruptions.ts`, the rules are in `lib/disruptions.ts` and the words are in `lib/words.ts`. The colours are together under `disruption` in `theme/tokens.ts`.
 
 ## UI kit
 

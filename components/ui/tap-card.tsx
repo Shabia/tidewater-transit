@@ -45,15 +45,28 @@ const Times = ({ children }: { children: ReactNode }) => (
   </Typography>
 );
 
-type TripCardProps = { name: string; from: string; to: string; departures: string[]; onClick: () => void };
+type TripCardProps = {
+  name: string;
+  from: string;
+  to: string;
+  departures: string[];
+  onClick: () => void;
+  /** In place of the stops, for a trip that's named after them. */
+  detail?: string;
+  /** A label under the stops. */
+  label?: ReactNode;
+};
 
-export function TripCard({ name, from, to, departures, onClick }: TripCardProps) {
+export function TripCard({ name, from, to, departures, onClick, detail, label }: TripCardProps) {
   return (
     <TapCard onClick={onClick}>
       <Title>{name}</Title>
-      <Detail>
-        {from} to {to}
-      </Detail>
+      <Detail>{detail ?? `${from} to ${to}`}</Detail>
+      {label && (
+        <Box component="span" sx={{ display: "flex", mt: 0.5 }}>
+          {label}
+        </Box>
+      )}
       <Detail spaced>Next departures</Detail>
       <Times>{departures.join(", ")}</Times>
     </TapCard>

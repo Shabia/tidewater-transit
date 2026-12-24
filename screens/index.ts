@@ -1,6 +1,8 @@
-import type { ComponentType } from "react";
+import type { Dispatch, ReactNode } from "react";
 import { person } from "@/data/sample";
-import type { AppState } from "@/lib/app-state";
+import type { Action, AppState } from "@/lib/app-state";
+import { findTrip } from "@/lib/my-trips";
+import type { ProposedAction, ProposedState } from "@/lib/proposed-state";
 import type { Version } from "@/lib/prototype";
 import { Account } from "./account";
 import { PaymentCard, PersonalDetails } from "./account-details";
@@ -12,17 +14,25 @@ import { NetworkStatus } from "./network-status";
 import { Notifications } from "./notifications";
 import { Pay } from "./pay";
 import { Plan } from "./plan";
+import { Disruption, SwitchBar } from "./proposed/disruption";
+import { ProposedHome } from "./proposed/home";
+import { ProposedNetworkStatus } from "./proposed/network-status";
+import { ProposedPlan } from "./proposed/plan";
 import { Results } from "./results";
 import { SavedTrips } from "./saved-trips";
 import { Ticket } from "./ticket";
 import { Tickets } from "./tickets";
-import type { ScreenName, ScreenOf, ScreenProps } from "./types";
+import type { ScreenName, ScreenOf } from "./types";
 
-type Entry<Name extends ScreenName> = {
-  title: string | ((screen: ScreenOf<Name>, state: AppState) => string);
+type Props<Name extends ScreenName, State, Act> = { screen: ScreenOf<Name>; state: State; dispatch: Dispatch<Act> };
+
+type Entry<Name extends ScreenName, State, Act> = {
+  title: string | ((screen: ScreenOf<Name>, state: State) => string);
   /** The name in the browser's title, when the heading doesn't say which screen this is. */
   pageTitle?: string;
-  Body: ComponentType<ScreenProps<Name>>;
+  Body: (props: Props<Name, State, Act>) => ReactNode;
+  /** Fixed to the bottom of the screen, above the tabs. */
+  Bar?: (props: Props<Name, State, Act>) => ReactNode;
   /** Nothing in it to tab to, so the screen itself takes focus. Otherwise a keyboard can't scroll it. */
   readOnly?: boolean;
   /** A smaller line above the title. */
@@ -30,9 +40,9 @@ type Entry<Name extends ScreenName> = {
 };
 
 /** Every version has Home. The others can be left out of a version that doesn't have them. */
-type Screens = { home: Entry<"home"> } & { [Name in ScreenName]?: Entry<Name> };
+type Screens<State, Act> = { home: Entry<"home", State, Act> } & { [Name in ScreenName]?: Entry<Name, State, Act> };
 
-const current: Screens = {
+const current: Screens<AppState, Action> = {
   home: { greeting: "Good morning,", title: person.firstName, pageTitle: "Home", Body: Home },
   plan: { title: "Plan a journey", Body: Plan },
   results: { title: "Journeys", Body: Results },
@@ -50,17 +60,24 @@ const current: Screens = {
   networkStatus: { title: "Network status", Body: NetworkStatus, readOnly: true },
 };
 
-/** Starts as a copy of the current version. Put changed and new screens here, after the copy. */
-const proposed: Screens = { ...current };
+/** Starts as a copy of the current version, then changes and adds to it. */
+const proposed: Screens<ProposedState, ProposedAction> = {
+  ...current,
+  home: { ...current.home, Body: ProposedHome },
+  plan: { title: "Plan a journey", Body: ProposedPlan },
+  networkStatus: { title: "Network status", Body: ProposedNetworkStatus, readOnly: true },
+  disruption: { title: ({ tripId }, state) => findTrip(state, tripId)?.name ?? "Your trip", Body: Disruption, Bar: SwitchBar },
+};
 
-const screens: Record<Version, Screens> = { current, proposed };
+const screens = { current, proposed };
 
 export const hasScreen = (version: Version, name: ScreenName) => screens[version][name] !== undefined;
 
 /** The title, body and settings for whichever screen is open. */
 export function lookUpScreen<Name extends ScreenName>(version: Version, screen: ScreenOf<Name>, state: AppState) {
-  const { title: entryTitle, pageTitle, Body, readOnly = false, greeting } = (screens[version][screen.name] ??
-    screens[version].home) as unknown as Entry<Name>;
+  // Each version is only ever given its own state.
+  const entry = (screens[version][screen.name] ?? screens[version].home) as unknown as Entry<Name, AppState, ProposedAction>;
+  const { title: entryTitle, pageTitle, Body, Bar, readOnly = false, greeting } = entry;
   const title = typeof entryTitle === "function" ? entryTitle(screen, state) : entryTitle;
-  return { title, pageTitle: pageTitle ?? title, Body, readOnly, greeting };
+  return { title, pageTitle: pageTitle ?? title, Body, Bar, readOnly, greeting };
 }

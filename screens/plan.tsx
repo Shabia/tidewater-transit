@@ -5,13 +5,22 @@ import { SelectField, TimeField } from "@/components/ui/fields";
 import { Columns, Group } from "@/components/ui/layout";
 import { ScreenBody, Section } from "@/components/ui/section";
 import { stops } from "@/data/network";
+import type { SavedTrip } from "@/data/sample";
 import type { Day, PlanForm } from "@/lib/app-state";
 import { NOW, parseTime } from "@/lib/time";
 import type { ScreenProps } from "./types";
 
 const days: Day[] = ["Today", "Tomorrow"];
 
-export function Plan({ state, dispatch }: ScreenProps<"plan">) {
+type PlanProps = Pick<ScreenProps<"plan">, "state" | "dispatch"> & {
+  clock?: number;
+  /** Opens a saved trip. Shows its journeys unless told otherwise. */
+  onOpenTrip?: (trip: SavedTrip) => void;
+};
+
+export function Plan({ state, dispatch, clock = NOW, onOpenTrip }: PlanProps) {
+  const showJourneys = ({ from, to }: SavedTrip) =>
+    dispatch({ type: "open", screen: { name: "results", from, to, day: "Today", time: clock } });
   const { planForm: form, savedTrips } = state;
   const [errors, setErrors] = useState<{ to?: string; time?: string }>({});
   const toRef = useRef<HTMLElement>(null);
@@ -34,7 +43,7 @@ export function Plan({ state, dispatch }: ScreenProps<"plan">) {
     }
     const { from, to, day } = form;
     const time = parseTime(form.time);
-    dispatch({ type: "open", screen: { name: "results", from, to, day, time: day === "Today" ? Math.max(time, NOW) : time } });
+    dispatch({ type: "open", screen: { name: "results", from, to, day, time: day === "Today" ? Math.max(time, clock) : time } });
   };
 
   const fields = (
@@ -64,10 +73,10 @@ export function Plan({ state, dispatch }: ScreenProps<"plan">) {
       {savedTrips.length > 0 && (
         <Section title="Saved trips">
           <ShortcutChips
-            items={savedTrips.map(({ id, name, from, to }) => ({
-              key: id,
-              label: name,
-              onClick: () => dispatch({ type: "open", screen: { name: "results", from, to, day: "Today", time: NOW } }),
+            items={savedTrips.map((trip) => ({
+              key: trip.id,
+              label: trip.name,
+              onClick: () => (onOpenTrip ?? showJourneys)(trip),
             }))}
           />
         </Section>

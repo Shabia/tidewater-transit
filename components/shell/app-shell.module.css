@@ -16,6 +16,15 @@
   scroll-padding-block: 8px; /* Room for the focus ring when tabbing scrolls the screen. */
 }
 
+/* With a button fixed to the bottom, very large text could leave no room for the screen. Then all of it scrolls. */
+.withBar {
+  overflow-y: auto;
+}
+
+.withBar .screen {
+  min-height: 10rem;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

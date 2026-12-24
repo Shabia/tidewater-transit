@@ -5,9 +5,24 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
+import { tokens } from "@/theme/tokens";
 import { Icon, type IconName } from "./icon";
 
-export type LinkListItem = { key: string; icon: IconName; title: string; detail?: string; onClick: () => void };
+export type LinkListItem = {
+  key: string;
+  icon: IconName;
+  title: string;
+  detail?: string;
+  onClick: () => void;
+  /** Colours the icon, and gives it words for screen readers. */
+  notice?: { tone: "alert" | "caution"; label: string };
+};
+
+const { alertTint, caution, cautionText } = tokens.disruption;
+const tones = {
+  alert: { bgcolor: alertTint, color: "error.main", borderColor: "transparent" },
+  caution: { bgcolor: caution, color: cautionText, borderColor: "transparent" },
+};
 
 /** Grows with the icon when text is made larger. */
 const TILE = "max(40px, 1.5rem + 8px)";
@@ -23,7 +38,8 @@ export function LinkList({ items }: { items: LinkListItem[] }) {
               <ListItemIcon sx={{ minWidth: 0, mr: 2 }}>
                 <Box
                   component="span"
-                  sx={{ display: "grid", placeItems: "center", width: TILE, height: TILE, border: 1, borderColor: "divider", borderRadius: 1, color: "primary.main" }}
+                  {...(item.notice && { role: "img", "aria-label": item.notice.label })}
+                  sx={{ display: "grid", placeItems: "center", width: TILE, height: TILE, border: 1, borderColor: "divider", borderRadius: 1, color: "primary.main", ...(item.notice && tones[item.notice.tone]) }}
                 >
                   <Icon name={item.icon} />
                 </Box>

@@ -1,4 +1,5 @@
 import { currentScreen, currentStack, initialState, reducer, type AppState, type Screen } from "./app-state";
+import { announce } from "./announce";
 import { initialProposed, isAppAction, proposedReducer, type ProposedAction, type ProposedState } from "./proposed-state";
 
 /** The app as it is today, and the one with the new design. */
@@ -61,7 +62,10 @@ export const makePrototypeReducer =
       }
 
       case "app":
-        if (version === "proposed") return { version, apps: { ...apps, proposed: proposedReducer(apps.proposed, action.action) } };
+        if (version === "proposed") {
+          const after = proposedReducer(apps.proposed, action.action);
+          return { version, apps: { ...apps, proposed: announce(apps.proposed, action.action, after) } };
+        }
         return isAppAction(action.action) ? { version, apps: { ...apps, current: reducer(apps.current, action.action) } } : prototype;
     }
   };

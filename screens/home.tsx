@@ -11,13 +11,14 @@ import { formatTime, NOW } from "@/lib/time";
 import { NoSavedTrips } from "./no-saved-trips";
 import type { ScreenProps } from "./types";
 
-const tabs: { id: HomeTabId; title: string }[] = [
+export const homeTabs: { id: HomeTabId; title: string }[] = [
   { id: "saved", title: "Saved trips" },
   { id: "recent", title: "Recent trips" },
 ];
 
-const nextDepartures = (from: string, to: string) =>
-  findJourneys(from, to, NOW)
+/** The next three times, from the app's clock. */
+export const nextDepartures = (from: string, to: string, clock = NOW) =>
+  findJourneys(from, to, clock)
     .slice(0, 3)
     .map((journey) => formatTime(journey.departs));
 
@@ -77,7 +78,7 @@ export function Home({ state, dispatch }: ScreenProps<"home">) {
           Buy a ticket
         </Button>
       </Columns>
-      <Tabs label="Your trips" tabs={tabs} selected={state.homeTab} onSelect={(tab) => dispatch({ type: "selectHomeTab", tab })}>
+      <Tabs label="Your trips" tabs={homeTabs} selected={state.homeTab} onSelect={(tab) => dispatch({ type: "selectHomeTab", tab })}>
         <Panel state={state} dispatch={dispatch} />
       </Tabs>
       <Section title="Travel info">

@@ -10,6 +10,7 @@ import {
 } from "@/data/disruptions";
 import { networkStatus, type LineStatus } from "@/data/network";
 import type { RecentTrip, SavedTrip, Ticket } from "@/data/sample";
+import { isSameTrip, routeName, type Trip } from "./app-state";
 import { first, sortBy } from "./order";
 import type { NotificationSettings, TravelNeeds } from "./settings";
 
@@ -17,17 +18,15 @@ const MAX_JOURNEYS = 3;
 const ALERT_WITHIN = 60;
 const WORTH_ANOTHER_ALERT = 10;
 
-type Trip = { from: string; to: string };
-const isSameTrip = (a: Trip, b: Trip) => a.from === b.from && a.to === b.to;
-const routeName = ({ from, to }: Trip) => `${from} to ${to}`;
-
-/** One of someone's own trips, with what's happening to it now. */
+/** A trip a disruption affects, with what's happening to it now. */
 export type DisruptedTrip = Pick<AffectedTrip, "id" | "from" | "to" | "train"> & {
   name: string;
   /** Which of their lists it's in. It can be both. */
   saved: boolean;
   recent: boolean;
   update: Update;
+  /** The end time they were first told, once it has changed. */
+  firstEnd: number | null;
   over: boolean;
 };
 
@@ -37,17 +36,21 @@ export const affects = ({ lines, stops }: DisruptionRecord, { line, from, to }: 
 
 type FindOptions = { situation: Situation; phase: Phase; savedTrips: readonly SavedTrip[]; recentTrips: readonly RecentTrip[] };
 
-/** The person's own trips that a disruption affects. Each is listed once, even if it's both saved and recent. */
-export function findDisruptedTrips({ situation, phase, savedTrips, recentTrips }: FindOptions): DisruptedTrip[] {
+/** Every trip a disruption affects, whether or not it's in one of the person's lists. */
+export function findAffectedTrips({ situation, phase, savedTrips, recentTrips }: FindOptions): DisruptedTrip[] {
   return situation.trips.flatMap(({ id, from, to, train, updates }) => {
     const update = updates[phase] ?? updates.start;
     const savedTrip = savedTrips.find((trip) => isSameTrip(trip, { from, to }));
     const recent = recentTrips.some((trip) => isSameTrip(trip, { from, to }));
-    if ((!savedTrip && !recent) || !affects(update.record, { line: train.line, from, to })) return [];
+    if (!affects(update.record, { line: train.line, from, to })) return [];
     const name = savedTrip?.name ?? routeName({ from, to });
-    return [{ id, from, to, train, name, saved: Boolean(savedTrip), recent, update, over: phase === "ended" }];
+    const firstEnd = phase === "changed" ? updates.start.record.endsAround : null;
+    return [{ id, from, to, train, name, saved: Boolean(savedTrip), recent, update, firstEnd, over: phase === "ended" }];
   });
 }
+
+/** The person's own trips that a disruption affects. Each is listed once, even if it's both saved and recent. */
+export const findDisruptedTrips = (options: FindOptions) => findAffectedTrips(options).filter(({ saved, recent }) => saved || recent);
 
 /** What happens if they stay on their own train. */
 export function stayOnTrain({ train, update: { notInRecord } }: DisruptedTrip) {
