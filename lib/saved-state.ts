@@ -1,5 +1,6 @@
 import { stops } from "@/data/network";
 import { homeTabIds, initialState, notificationSettings, tabIds, type AppState, type Screen } from "./app-state";
+import { versions, type Version } from "./prototype";
 
 /*
  * Whatever is in the browser could be from an older version, or damaged. Anything the app
@@ -84,21 +85,23 @@ export function readSavedState(saved: string | null): AppState | null {
   return { ...(state as AppState), homeTab: homeTabIds.includes(homeTab) ? homeTab : initialState.homeTab };
 }
 
-// Change the number when the sample data changes, so everyone starts with the new data.
-const STORAGE_KEY = "tidewater-current-app-3";
+// Change a number when the sample data changes, so everyone starts with the new data.
+const APP_KEYS: Record<Version, string> = { current: "tidewater-current-app-3", proposed: "tidewater-proposed-app-1" };
+const VERSION_KEY = "tidewater-version";
 
-export function loadState(): AppState | null {
+/** Storage can be blocked or full. The app still works without it, it just won't remember. */
+function attempt<Result>(action: () => Result): Result | null {
   try {
-    return readSavedState(window.localStorage.getItem(STORAGE_KEY));
+    return action();
   } catch {
     return null;
   }
 }
 
-export function saveState(state: AppState) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Storage can be blocked or full. The app still works, it just won't remember.
-  }
-}
+export const loadApp = (version: Version) => attempt(() => readSavedState(window.localStorage.getItem(APP_KEYS[version])));
+export const saveApp = (version: Version, state: AppState) =>
+  attempt(() => window.localStorage.setItem(APP_KEYS[version], JSON.stringify(state)));
+
+/** Which version is showing lasts through a reload, but a new visit starts on the proposed update. */
+export const loadVersion = () => attempt(() => versions.find((version) => version === window.sessionStorage.getItem(VERSION_KEY)));
+export const saveVersion = (version: Version) => attempt(() => window.sessionStorage.setItem(VERSION_KEY, version));

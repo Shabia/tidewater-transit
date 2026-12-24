@@ -18,6 +18,7 @@ import { TabBar } from "@/components/ui/tab-bar";
 import { Tabs } from "@/components/ui/tabs";
 import { JourneyCard, TicketCard, TripCard } from "@/components/ui/tap-card";
 import { Text } from "@/components/ui/text";
+import { Toggle } from "@/components/ui/toggle";
 import { stops } from "@/data/network";
 import { findJourneys } from "@/lib/find-journeys";
 import { NOW } from "@/lib/time";
@@ -48,6 +49,7 @@ export default function UiKit() {
   const [tab, setTab] = useState<"saved" | "recent" | "info">("saved");
   const [appTab, setAppTab] = useState<"home" | "plan" | "tickets" | "account">("home");
   const [ticket, setTicket] = useState<"single" | "day">("single");
+  const [version, setVersion] = useState<"current" | "proposed">("proposed");
   const [stop, setStop] = useState("Northquay");
   const [time, setTime] = useState("07:40");
 
@@ -119,6 +121,20 @@ export default function UiKit() {
               </Button>
             </Group>
           </Beside>
+        </Section>
+
+        <Section title="Switch between versions">
+          <div>
+            <Toggle
+              label="Example version"
+              options={[
+                { id: "current", title: "Current version" },
+                { id: "proposed", title: "Proposed update" },
+              ]}
+              selected={version}
+              onSelect={setVersion}
+            />
+          </div>
         </Section>
 
         <Section title="Tabs">

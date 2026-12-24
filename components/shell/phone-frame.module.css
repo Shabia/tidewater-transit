@@ -1,24 +1,29 @@
-.phone {
+.page {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+}
+
+.phone {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
   overflow: hidden;
   color: var(--color-text);
   background: var(--color-surface);
 }
 
-.statusBar,
-.controls {
+.statusBar {
   display: none;
 }
 
 /* Big enough for the frame. A phone on its side is wide but too short, so it stays full screen. */
 @media (min-width: 600px) and (min-height: 500px) {
   .page {
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
+    height: auto;
     min-height: 100dvh;
     padding: calc(var(--space) * 2);
     background: var(--color-page);
@@ -45,17 +50,5 @@
     /* Home's ribbon runs behind it. */
     position: relative;
     z-index: 1;
-  }
-
-  .controls {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: var(--space);
-  }
-
-  .message {
-    min-height: 1.5em;
-    margin: 0;
   }
 }

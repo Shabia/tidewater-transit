@@ -1,0 +1,53 @@
+/* A slim bar above the app on a phone. */
+.controls {
+  flex: none;
+  padding: calc(var(--space) / 2) var(--space);
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) / 2);
+}
+
+/* Read out, but not shown, when there's no room for it. */
+.message,
+.wideOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Matches the phone frame. */
+@media (min-width: 600px) and (min-height: 500px) {
+  .controls {
+    padding: 0;
+    text-align: center;
+    border: 0;
+  }
+
+  .row {
+    gap: var(--space);
+  }
+
+  .message,
+  .wideOnly {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .message {
+    min-height: 1.5em;
+    padding-block: calc(var(--space) / 2);
+  }
+}

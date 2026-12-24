@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { person } from "@/data/sample";
 import type { AppState } from "@/lib/app-state";
+import type { Version } from "@/lib/prototype";
 import { Account } from "./account";
 import { PaymentCard, PersonalDetails } from "./account-details";
 import { Buy } from "./buy";
@@ -28,7 +29,10 @@ type Entry<Name extends ScreenName> = {
   hero?: boolean;
 };
 
-const screens: { [Name in ScreenName]: Entry<Name> } = {
+/** Every version has Home. The others can be left out of a version that doesn't have them. */
+type Screens = { home: Entry<"home"> } & { [Name in ScreenName]?: Entry<Name> };
+
+const current: Screens = {
   home: { title: `Good morning, ${person.firstName}`, pageTitle: "Home", Body: Home, hero: true },
   plan: { title: "Plan a journey", Body: Plan },
   results: { title: "Journeys", Body: Results },
@@ -46,9 +50,17 @@ const screens: { [Name in ScreenName]: Entry<Name> } = {
   networkStatus: { title: "Network status", Body: NetworkStatus, readOnly: true },
 };
 
+/** Starts as a copy of the current version. Put changed and new screens here, after the copy. */
+const proposed: Screens = { ...current };
+
+const screens: Record<Version, Screens> = { current, proposed };
+
+export const hasScreen = (version: Version, name: ScreenName) => screens[version][name] !== undefined;
+
 /** The title, body and settings for whichever screen is open. */
-export function lookUpScreen<Name extends ScreenName>(screen: ScreenOf<Name>, state: AppState) {
-  const { title: entryTitle, pageTitle, Body, readOnly = false, hero = false } = screens[screen.name] as unknown as Entry<Name>;
+export function lookUpScreen<Name extends ScreenName>(version: Version, screen: ScreenOf<Name>, state: AppState) {
+  const { title: entryTitle, pageTitle, Body, readOnly = false, hero = false } = (screens[version][screen.name] ??
+    screens[version].home) as unknown as Entry<Name>;
   const title = typeof entryTitle === "function" ? entryTitle(screen, state) : entryTitle;
   return { title, pageTitle: pageTitle ?? title, Body, readOnly, hero };
 }

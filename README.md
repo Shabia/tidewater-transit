@@ -1,8 +1,11 @@
 # Tidewater Transit
 
-A clickable web prototype of the Tidewater Transit app as it is today. It has no disruption feature, on purpose: this is the starting point for one. Everything in it is sample data.
+A clickable web prototype of the Tidewater Transit app, with two versions at one address. Everything in it is sample data.
 
-**Status:** approved on 2026-12-24 as the blank starting point for the new feature. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [the plan](docs/stage-1-plan.md) and [the AI log](docs/ai-log.md).
+- **Current version** is the app as it is today.
+- **Proposed update** is where the disruption feature will go. For now it's an exact copy of the current version, with no disruption feature yet.
+
+**Status:** the current version was approved on 2026-12-24 and is tagged `current-app-v2`. Work on the proposed update happens on the `disruption-feature` branch. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [the plan](docs/stage-1-plan.md) and [the AI log](docs/ai-log.md).
 
 ## Run it
 
@@ -15,7 +18,17 @@ npm run dev
 
 Then open http://localhost:3000. `npm test`, `npm run lint` and `npm run build` run the checks.
 
-The app's clock is fixed at 07:40 on a weekday. To start again, use "Reset the prototype" below the phone, or add `?reset` to the address on a real phone.
+The app's clock is fixed at 07:40 on a weekday.
+
+## Switch between the versions
+
+Use the switch at the top, above the phone. On a real phone it's a slim bar above the app. The prototype opens on the proposed update.
+
+- Switching opens the same screen in the other version. If that version doesn't have the screen, or doesn't have that ticket, it opens Home.
+- Each version keeps its own data, such as saved trips and tickets.
+- "Reset the prototype" next to the switch resets only the version you're looking at. Adding `?reset` to the address does the same.
+
+To change the proposed update, add or replace screens in `proposed` in `screens/index.ts`. Both versions use the same components, so a change to one of those shows in both.
 
 ## UI kit
 
@@ -28,11 +41,11 @@ The look is called Harbour: deep sea green, flat cards, and waves with an orange
 | Folder | What's in it |
 | --- | --- |
 | `data/` | The sample network, person and trips |
-| `lib/` | Journey finding, tickets, the clock and the saved state |
-| `screens/` | One file for each screen |
+| `lib/` | Journey finding, tickets, the clock, the two versions and the saved state |
+| `screens/` | One file for each screen, and the list of screens in each version |
 | `components/ui/` | The UI kit, and the only place that uses Material UI |
 | `components/custom/` | The few parts the kit doesn't have, with reasons in [custom components](docs/custom-components.md) |
-| `components/shell/` | The phone frame and navigation |
+| `components/shell/` | The phone frame, the switch between versions, and navigation |
 | `theme/` | Colour, type, spacing and corner radius |
 | `app/ui-kit/` | The page that shows the kit. The prototype doesn't link to it |
 

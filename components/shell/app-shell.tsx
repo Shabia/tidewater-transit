@@ -1,22 +1,11 @@
-"use client";
-
-import { useEffect, useLayoutEffect, useReducer, useRef, useState, type Dispatch } from "react";
+import { useEffect, useLayoutEffect, useRef, type Dispatch } from "react";
 import { NoticeBar } from "@/components/ui/notice-bar";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { TabBar } from "@/components/ui/tab-bar";
-import {
-  currentScreen,
-  currentStack,
-  initialState,
-  reducer,
-  type Action,
-  type AppState,
-  type TabId,
-} from "@/lib/app-state";
-import { loadState, saveState } from "@/lib/saved-state";
+import { currentScreen, currentStack, type Action, type AppState, type TabId } from "@/lib/app-state";
+import type { Version } from "@/lib/prototype";
 import { lookUpScreen } from "@/screens";
-import { PhoneFrame } from "./phone-frame";
-import { StatusMessage, type StatusText } from "./status-message";
+import { StatusMessage } from "./status-message";
 import styles from "./app-shell.module.css";
 
 const tabs = [
@@ -26,34 +15,7 @@ const tabs = [
   { id: "account", title: "Account", icon: "account" },
 ] as const satisfies readonly { id: TabId; title: string; icon: string }[];
 
-/** Loads the saved state once the page is in the browser, then saves every change. */
-function useSavedState(): [AppState, Dispatch<Action>] {
-  const [state, dispatch] = useReducer(reducer, initialState);
-  const loaded = useRef(false);
-
-  useEffect(() => {
-    if (loaded.current) {
-      saveState(state);
-      return;
-    }
-    loaded.current = true;
-    // On a phone there's no room for the Reset button, so `?reset` does the same job.
-    const url = new URL(window.location.href);
-    if (url.searchParams.has("reset")) {
-      url.searchParams.delete("reset");
-      window.history.replaceState(null, "", url);
-      saveState(initialState);
-      return;
-    }
-    const saved = loadState();
-    if (saved) dispatch({ type: "restore", state: saved });
-  }, [state]);
-
-  return [state, dispatch];
-}
-
 const NOTICE_MS = 6000;
-const RESET_MESSAGE_MS = 4000;
 
 /** Clears a confirmation after a while, unless it's one that stays. */
 function useNoticeTimer({ notice }: AppState, dispatch: Dispatch<Action>) {
@@ -97,32 +59,20 @@ function useMoves(state: AppState, dispatch: Dispatch<Action>) {
   return { titleRef, mainRef, contentRef, act };
 }
 
-export function AppShell() {
-  const [state, dispatch] = useSavedState();
+type AppShellProps = { version: Version; state: AppState; dispatch: Dispatch<Action> };
+
+/** One version of the app: its header, the open screen, confirmations and tabs. */
+export function AppShell({ version, state, dispatch }: AppShellProps) {
   const { titleRef, mainRef, contentRef, act } = useMoves(state, dispatch);
   useNoticeTimer(state, dispatch);
-  const [resetMessage, setResetMessage] = useState<StatusText | null>(null);
 
   const screen = currentScreen(state);
-  const { title, pageTitle, Body, readOnly, hero } = lookUpScreen(screen, state);
+  const { title, Body, readOnly, hero } = lookUpScreen(version, screen, state);
   const { notice } = state;
   const canGoBack = currentStack(state).length > 1;
 
-  useEffect(() => {
-    if (!resetMessage) return;
-    const timer = window.setTimeout(() => setResetMessage(null), RESET_MESSAGE_MS);
-    return () => window.clearTimeout(timer);
-  }, [resetMessage]);
-
-  const reset = () => {
-    act({ type: "reset" });
-    setResetMessage({ text: "Prototype reset" });
-  };
-
   return (
-    <PhoneFrame onReset={reset} message={resetMessage}>
-      {/* React moves this to the head. The layout sets no title, because Next would write it over this one. */}
-      <title>{`${pageTitle}, Tidewater Transit`}</title>
+    <>
       <div ref={contentRef} className={styles.content}>
         <ScreenHeader title={title} titleRef={titleRef} hero={hero} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
         <main ref={mainRef} className={styles.screen} tabIndex={readOnly ? 0 : undefined}>
@@ -138,6 +88,6 @@ export function AppShell() {
         />
       )}
       <TabBar label="App tabs" tabs={tabs} selected={state.tab} onSelect={(tab) => act({ type: "selectTab", tab })} />
-    </PhoneFrame>
+    </>
   );
 }

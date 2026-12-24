@@ -52,6 +52,22 @@ export const theme = createTheme({
     MuiIconButton: {
       styleOverrides: { root: { minWidth: touchTarget, minHeight: touchTarget, borderRadius: radius.control } },
     },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          minHeight: touchTarget,
+          padding: `${spacing / 2}px ${spacing * 1.5}px`,
+          lineHeight: 1.25,
+          color: color.primary,
+          borderColor: color.accentBorder,
+          backgroundColor: color.surface,
+          "&:hover": { backgroundColor: color.tint },
+          "&.Mui-selected, &.Mui-selected:hover": { color: color.onPrimary, backgroundColor: color.primary, borderColor: color.primary },
+          // Above the button next to it, which would cover part of the ring.
+          "&.Mui-focusVisible": { zIndex: 1 },
+        },
+      },
+    },
     MuiListItemButton: { styleOverrides: { root: { minHeight: 64 } } },
     MuiListItemText: { styleOverrides: { primary: { fontWeight: 500 } } },
     // Labels sit above their field instead of on its edge.
