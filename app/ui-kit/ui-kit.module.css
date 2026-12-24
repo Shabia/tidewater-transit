@@ -7,9 +7,9 @@
 .title {
   margin: 0 0 calc(var(--space) * 4);
   font-size: clamp(2.25rem, 6vw, 3.5rem);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
 }
 
 .swatches {
@@ -29,15 +29,8 @@
   border-radius: 6px;
 }
 
-.ribbon {
-  display: flex;
-  height: 48px;
-  overflow: hidden;
-  border-radius: 6px;
-}
-
-.ribbon > span {
-  flex: 1;
+.part {
+  margin-top: calc(var(--space) * 5);
 }
 
 .columns {
@@ -53,4 +46,27 @@
   background: var(--color-surface);
   border: 1px solid var(--color-hairline);
   border-radius: 6px;
+}
+
+.contrast {
+  width: 100%;
+  max-width: 40rem;
+  border-collapse: collapse;
+}
+
+.contrast th,
+.contrast td {
+  padding: var(--space) calc(var(--space) * 2) var(--space) 0;
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.contrast thead th {
+  font-weight: 600;
+}
+
+.contrast td {
+  font-variant-numeric: tabular-nums;
 }

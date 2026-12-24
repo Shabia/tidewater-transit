@@ -21,23 +21,24 @@ import { Text } from "@/components/ui/text";
 import { stops } from "@/data/network";
 import { findJourneys } from "@/lib/find-journeys";
 import { NOW } from "@/lib/time";
+import { checkContrast } from "@/theme/contrast";
 import { tokens } from "@/theme/tokens";
 import styles from "./ui-kit.module.css";
 
 const { color } = tokens;
 
-const colours = [
-  { name: "Violet", value: color.primary, use: "Buttons, links and the selected tab" },
-  { name: "Dark violet", value: color.primaryDark, use: "A button being pointed at" },
-  { name: "Navy", value: color.text, use: "Main text and confirmations" },
-  { name: "Slate", value: color.textSecondary, use: "Supporting text" },
-  { name: "Red", value: color.error, use: "Errors and problems" },
-  { name: "White", value: color.surface, use: "Cards, fields and headers" },
-  { name: "Mist", value: color.background, use: "Behind everything" },
-  { name: "Lilac tint", value: color.tint, use: "Small icons and labels" },
-  { name: "Hairline", value: color.hairline, use: "Lines between things" },
-  { name: "Field edge", value: color.controlBorder, use: "Fields and radio buttons" },
-  { name: "Violet edge", value: color.accentBorder, use: "Outlined buttons and the focus ring" },
+const colours: readonly { name: string; key: keyof typeof color; use: string }[] = [
+  { name: "Main", key: "primary", use: "Buttons, links and the selected tab" },
+  { name: "Main, darker", key: "primaryDark", use: "A button being pointed at" },
+  { name: "Text", key: "text", use: "Main text and confirmations" },
+  { name: "Supporting text", key: "textSecondary", use: "Details and icons" },
+  { name: "Error", key: "error", use: "Errors and problems" },
+  { name: "Card", key: "surface", use: "Cards, fields and headers" },
+  { name: "Screen", key: "background", use: "Behind everything" },
+  { name: "Tint", key: "tint", use: "Small icons and labels" },
+  { name: "Divider", key: "hairline", use: "Lines between things" },
+  { name: "Field edge", key: "controlBorder", use: "Fields and radio buttons" },
+  { name: "Button edge", key: "accentBorder", use: "Outlined buttons and shortcuts" },
 ];
 
 const nothing = () => {};
@@ -56,12 +57,12 @@ export default function UiKit() {
 
       <Section title="Colour">
         <ul className={styles.swatches}>
-          {colours.map(({ name, value, use }) => (
-            <li key={name}>
-              <span className={styles.swatch} style={{ background: value }} />
+          {colours.map(({ name, key, use }) => (
+            <li key={key}>
+              <span className={styles.swatch} style={{ background: color[key] }} />
               <Text strong>{name}</Text>
               <Text secondary size="small">
-                {value}
+                {color[key]}
               </Text>
               <Text secondary size="small">
                 {use}
@@ -69,15 +70,13 @@ export default function UiKit() {
             </li>
           ))}
         </ul>
-        <div className={styles.ribbon}>
-          {color.ribbon.map((value) => (
-            <span key={value} style={{ background: value }} />
-          ))}
-        </div>
-        <Text secondary size="small">
-          The ribbon colours. Used behind the greeting on Home and on a ticket, and nowhere else.
-        </Text>
       </Section>
+
+      <div className={styles.part}>
+        <Section title="Contrast">
+          <ContrastTable />
+        </Section>
+      </div>
 
       <div className={styles.columns}>
         <Section title="Headers">
@@ -230,5 +229,36 @@ export default function UiKit() {
         </Section>
       </div>
     </main>
+  );
+}
+
+/** The lowest contrast for each use, next to what WCAG 2.2 AA asks for. */
+function ContrastTable() {
+  const checks = checkContrast();
+  const uses = [...new Set(checks.map(({ what }) => what))];
+  return (
+    <table className={styles.contrast}>
+      <thead>
+        <tr>
+          <th scope="col">Used for</th>
+          <th scope="col">Lowest</th>
+          <th scope="col">Needs</th>
+        </tr>
+      </thead>
+      <tbody>
+        {uses.map((use) => {
+          const same = checks.filter(({ what }) => what === use);
+          // Rounded down, so a near miss never looks like a pass.
+          const lowest = Math.floor(Math.min(...same.map(({ ratio }) => ratio)) * 10) / 10;
+          return (
+            <tr key={use}>
+              <th scope="row">{use}</th>
+              <td>{lowest} to 1</td>
+              <td>{same[0].needs} to 1</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }

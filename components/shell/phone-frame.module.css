@@ -31,7 +31,7 @@
     height: 800px;
     border: 10px solid var(--color-frame);
     border-radius: 52px;
-    box-shadow: 0 40px 80px -32px rgb(6 27 49 / 0.35);
+    box-shadow: 0 40px 80px -32px rgb(16 41 43 / 0.35);
   }
 
   .statusBar {

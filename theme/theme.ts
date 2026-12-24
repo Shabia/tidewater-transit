@@ -1,9 +1,9 @@
 import { createTheme } from "@mui/material/styles";
 import { tokens } from "./tokens";
 
-const { color, radius, spacing, shadow, touchTarget } = tokens;
+const { color, radius, spacing, touchTarget } = tokens;
 
-// The usual violet ring is below 3 to 1 on navy. Both classes are needed to win over the kit's own ring.
+// The usual green ring is below 3 to 1 on the dark bar. Both classes are needed to win over the kit's own ring.
 const focusOnDark = { "& .MuiButtonBase-root.Mui-focusVisible": { outlineColor: "currentColor" } };
 
 export const theme = createTheme({
@@ -21,9 +21,9 @@ export const theme = createTheme({
   typography: {
     fontFamily: "var(--font-hanken), Helvetica, Arial, sans-serif",
     fontWeightMedium: 500,
-    // Large text is light and close-set. Small text does the opposite, so it stays easy to read.
-    h4: { fontSize: "2rem", fontWeight: 400, lineHeight: 1.15, letterSpacing: "-0.03em" },
-    h5: { fontSize: "1.5rem", fontWeight: 400, lineHeight: 1.25, letterSpacing: "-0.02em" },
+    // Large text is set a little closer than small text.
+    h4: { fontSize: "2rem", fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.015em" },
+    h5: { fontSize: "1.5rem", fontWeight: 600, lineHeight: 1.25, letterSpacing: "-0.01em" },
     h6: { fontSize: "1.125rem", fontWeight: 500, lineHeight: 1.35, letterSpacing: "-0.01em" },
     subtitle1: { fontSize: "1.0625rem", fontWeight: 500, lineHeight: 1.4, letterSpacing: "-0.005em" },
     body1: { fontSize: "1rem", lineHeight: 1.5, letterSpacing: 0 },
@@ -122,7 +122,7 @@ export const theme = createTheme({
     },
     MuiCard: {
       defaultProps: { variant: "outlined" },
-      styleOverrides: { root: { borderRadius: radius.card, borderColor: color.hairline, boxShadow: shadow } },
+      styleOverrides: { root: { borderRadius: radius.card, borderColor: color.hairline } },
     },
     MuiTabs: {
       styleOverrides: {

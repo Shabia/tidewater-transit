@@ -21,7 +21,7 @@ The app's clock is fixed at 07:40 on a weekday. To start again, use "Reset the p
 
 Open http://localhost:3000/ui-kit to see every colour, text size and component in one place.
 
-The look is based on Stripe's website: white space, navy text, one violet, thin lines and a single flowing gradient. It doesn't use Stripe's name, logo, font or images. The font is Hanken Grotesk and the gradient was drawn for this project. Material UI's code sits underneath, so keyboard and screen reader behaviour comes from a tested library.
+The look is called Harbour: deep sea green, flat cards, and waves with an orange buoy on Home and on tickets. The colours, headings and artwork are all set in `theme/tokens.ts` and `theme/theme.ts`. The font is Hanken Grotesk and the artwork was drawn for this project. Material UI's code sits underneath, so keyboard and screen reader behaviour comes from a tested library.
 
 ## Where things are
 
