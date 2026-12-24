@@ -67,14 +67,14 @@ export function AppShell({ version, state, dispatch }: AppShellProps) {
   useNoticeTimer(state, dispatch);
 
   const screen = currentScreen(state);
-  const { title, Body, readOnly, hero } = lookUpScreen(version, screen, state);
+  const { title, Body, readOnly, greeting } = lookUpScreen(version, screen, state);
   const { notice } = state;
   const canGoBack = currentStack(state).length > 1;
 
   return (
     <>
       <div ref={contentRef} className={styles.content}>
-        <ScreenHeader title={title} titleRef={titleRef} hero={hero} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
+        <ScreenHeader title={title} titleRef={titleRef} greeting={greeting} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
         <main ref={mainRef} className={styles.screen} tabIndex={readOnly ? 0 : undefined}>
           <Body screen={screen} state={state} dispatch={act} />
         </main>

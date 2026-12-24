@@ -25,15 +25,15 @@ type Entry<Name extends ScreenName> = {
   Body: ComponentType<ScreenProps<Name>>;
   /** Nothing in it to tab to, so the screen itself takes focus. Otherwise a keyboard can't scroll it. */
   readOnly?: boolean;
-  /** Has the tall header. */
-  hero?: boolean;
+  /** A smaller line above the title. */
+  greeting?: string;
 };
 
 /** Every version has Home. The others can be left out of a version that doesn't have them. */
 type Screens = { home: Entry<"home"> } & { [Name in ScreenName]?: Entry<Name> };
 
 const current: Screens = {
-  home: { title: `Good morning, ${person.firstName}`, pageTitle: "Home", Body: Home, hero: true },
+  home: { greeting: "Good morning,", title: person.firstName, pageTitle: "Home", Body: Home },
   plan: { title: "Plan a journey", Body: Plan },
   results: { title: "Journeys", Body: Results },
   details: { title: "Journey details", Body: Details },
@@ -59,8 +59,8 @@ export const hasScreen = (version: Version, name: ScreenName) => screens[version
 
 /** The title, body and settings for whichever screen is open. */
 export function lookUpScreen<Name extends ScreenName>(version: Version, screen: ScreenOf<Name>, state: AppState) {
-  const { title: entryTitle, pageTitle, Body, readOnly = false, hero = false } = (screens[version][screen.name] ??
+  const { title: entryTitle, pageTitle, Body, readOnly = false, greeting } = (screens[version][screen.name] ??
     screens[version].home) as unknown as Entry<Name>;
   const title = typeof entryTitle === "function" ? entryTitle(screen, state) : entryTitle;
-  return { title, pageTitle: pageTitle ?? title, Body, readOnly, hero };
+  return { title, pageTitle: pageTitle ?? title, Body, readOnly, greeting };
 }
