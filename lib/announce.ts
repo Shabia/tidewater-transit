@@ -1,5 +1,5 @@
 import { currentScreen } from "./app-state";
-import { findTrip, homeAlerts } from "./my-trips";
+import { findTrip, homeAlerts, myTrips, type TripNow } from "./my-trips";
 import type { ProposedAction, ProposedState } from "./proposed-state";
 import * as words from "./words";
 
@@ -10,10 +10,27 @@ function alertWords(state: ProposedState) {
   return `${words.lateTitle(alerts[0])}. ${words.reason(alerts[0])}`;
 }
 
+/** Whether to read out news about a trip: they've asked to be told, or they're looking at it. */
+function isTold(state: ProposedState, { id, places }: TripNow) {
+  const screen = currentScreen(state);
+  return places.home || ("tripId" in screen && screen.tripId === id);
+}
+
+function newsAbout(trip: TripNow): string | null {
+  if (!trip.over) return trip.switched ? null : `${words.lateTitle(trip)}. ${words.cause(trip)}. ${words.nowEnds(trip)}`;
+  if (!trip.switched) return words.tripRunningAgain(trip);
+  return trip.sooner === null ? null : `${words.trainRunningAgain(trip)}. ${words.arriveSooner(trip)}`;
+}
+
 function wordsFor(action: ProposedAction, after: ProposedState): string | null {
   switch (action.type) {
     case "setSituation":
       return alertWords(after);
+    case "changeEndTime":
+    case "endDisruption": {
+      const news = myTrips(after).filter((trip) => isTold(after, trip)).flatMap((trip) => newsAbout(trip) ?? []);
+      return news.length > 0 ? news.join(". ") : null;
+    }
     case "switchJourney":
     case "payAndSwitch": {
       const screen = currentScreen(after);

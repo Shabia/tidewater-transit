@@ -4,6 +4,7 @@ import { clockFor } from "./demo";
 import {
   describeJourney,
   findAffectedTrips,
+  minutesSooner,
   offerJourneys,
   whereToAlert,
   type AlertPlaces,
@@ -22,6 +23,8 @@ export type TripNow = DisruptedTrip & {
   hasOtherWays: boolean;
   /** What they're doing instead today, if they've switched. */
   switched: SwitchedJourney | null;
+  /** How much sooner their own train would get them there, if they switched and it's running again. */
+  sooner: number | null;
 };
 
 const affectedTrips = (state: ProposedState, phase = state.demo.phase) =>
@@ -39,18 +42,28 @@ function offers(state: ProposedState, trip: DisruptedTrip, showAll = false) {
   return offerJourneys(trip, { clock: clockFor(state.demo), tickets: state.tickets, needs: state.settings.needs, showAll });
 }
 
-const describe = (state: ProposedState, trip: DisruptedTrip): TripNow => ({
-  ...trip,
-  places: whereToAlert(trip, state.settings.notifications.disruptions, clockFor(state.demo)),
-  hasOtherWays: offers(state, trip).total > 0,
-  switched: findSwitched(state, trip.id),
-});
+function describe(state: ProposedState, trip: DisruptedTrip): TripNow {
+  const switched = findSwitched(state, trip.id);
+  return {
+    ...trip,
+    places: whereToAlert(trip, state.settings.notifications.disruptions, clockFor(state.demo)),
+    hasOtherWays: offers(state, trip).total > 0,
+    switched,
+    sooner: switched && minutesSooner(trip, switched),
+  };
+}
 
 /** The person's own trips that are affected. */
 export const myTrips = (state: ProposedState): TripNow[] =>
   affectedTrips(state)
     .filter(({ saved, recent }) => saved || recent)
     .map((trip) => describe(state, trip));
+
+/** A trip as it was before anything changed. */
+export function tripAtStart(state: ProposedState, tripId: string): TripNow | null {
+  const trip = affectedTrips(state, "start").find(({ id }) => id === tripId);
+  return trip ? describe(state, trip) : null;
+}
 
 /** One affected trip, even if they've since deleted it from their lists. */
 export function findTrip(state: ProposedState, tripId: string): TripNow | null {

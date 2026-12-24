@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { MessagePanel } from "@/components/ui/message-panel";
 import { TopOfScreen } from "@/components/ui/section";
-import { Text } from "@/components/ui/text";
+import { Highlight, Text } from "@/components/ui/text";
 import { inAppAlert } from "@/lib/alerts";
 import type { TripNow } from "@/lib/my-trips";
 import * as words from "@/lib/words";
@@ -20,6 +20,20 @@ export function OtherWays({ trip, dispatch }: TripProps) {
   );
 }
 
+/** Why it's late and when it should end. A new end time gets its own line, with the old one under it. */
+export function Cause({ trip }: { trip: TripNow }) {
+  if (trip.firstEnd === null) return <Text>{words.reason(trip)}</Text>;
+  return (
+    <>
+      <Text>{words.cause(trip)}</Text>
+      <Text>
+        <Highlight>{words.nowEnds(trip)}</Highlight>
+      </Text>
+      <Text>{words.endWas(trip)}</Text>
+    </>
+  );
+}
+
 /** One late trip, on Home or at the top of another page. */
 export const LateAlert = ({ trip, dispatch, onClose }: TripProps & { onClose?: () => void }) => (
   <MessagePanel
@@ -30,7 +44,7 @@ export const LateAlert = ({ trip, dispatch, onClose }: TripProps & { onClose?: (
     onClose={onClose}
     closeLabel={`Close alert for ${trip.name}`}
   >
-    <Text>{words.reason(trip)}</Text>
+    <Cause trip={trip} />
     <OtherWays trip={trip} dispatch={dispatch} />
   </MessagePanel>
 );

@@ -24,7 +24,7 @@ import { StepFree } from "@/components/ui/step-free";
 import { TabBar } from "@/components/ui/tab-bar";
 import { Tabs } from "@/components/ui/tabs";
 import { JourneyCard, TicketCard, TripCard } from "@/components/ui/tap-card";
-import { Text } from "@/components/ui/text";
+import { Highlight, Text, TextWithIcon } from "@/components/ui/text";
 import { TickList } from "@/components/ui/tick-list";
 import { Toggle } from "@/components/ui/toggle";
 import { stops } from "@/data/network";
@@ -358,6 +358,28 @@ export default function UiKit() {
               { key: "others", icon: "alert", title: "Network status", detail: "2 of 14 routes affected", onClick: nothing, notice: { tone: "caution", label: "Other routes affected" } },
             ]}
           />
+        </Section>
+
+        <Section title="Updates">
+          <MessagePanel tone="alert" icon="alert" title="Home to work: 70 min late" label="Example of a new end time">
+            <Text>Signal failure</Text>
+            <Text>
+              <Highlight>Now ends around 09:00</Highlight>
+            </Text>
+            <Text>It was 08:30. Updated 07:44</Text>
+          </MessagePanel>
+          <MessagePanel tone="plain" icon="good" title="Your 07:47 train is running again" label="Example of good news">
+            <Text>Arrive 08:13 - 12 min sooner</Text>
+          </MessagePanel>
+          <TripCard
+            name="Home to work"
+            from="Northquay"
+            to="Harbour Central"
+            label={<Pill tone="good">Running again</Pill>}
+            departures={["07:55", "08:02", "08:17"]}
+            onClick={nothing}
+          />
+          <TextWithIcon icon="good">07:47 train is running, arrive 08:13</TextWithIcon>
         </Section>
 
         <Section title="Messages">

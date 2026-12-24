@@ -14,7 +14,7 @@ import type { ProposedProps } from "../types";
 export function YourJourney({ screen, state, dispatch }: ProposedProps<"yourJourney">) {
   const trip = findTrip(state, screen.tripId);
   if (!trip?.switched) return null;
-  const { from, to, switched } = trip;
+  const { from, to, switched, sooner } = trip;
   const { leaves, length, arrives } = words.times(switched);
   return (
     <ScreenBody>
@@ -44,7 +44,16 @@ export function YourJourney({ screen, state, dispatch }: ProposedProps<"yourJour
           <Group>
             <Group gap={0}>
               <ServiceName mode={trip.train.mode}>{words.originalTrain(trip)}</ServiceName>
-              <Text>{words.originalArrival(trip)}</Text>
+              {sooner === null ? (
+                <Text>{words.originalArrival(trip)}</Text>
+              ) : (
+                <>
+                  <div>
+                    <Pill tone="good">{words.RUNNING_AGAIN}</Pill>
+                  </div>
+                  <Text>{words.arriveSooner(trip)}</Text>
+                </>
+              )}
             </Group>
             <Button kind="secondary" label={words.switchBackTo(trip)} onClick={() => dispatch({ type: "switchBack", tripId: trip.id })}>
               Switch back

@@ -63,6 +63,12 @@ export function stayOnTrain({ train, update: { notInRecord } }: DisruptedTrip) {
   };
 }
 
+/** How much sooner their own train gets there than what they switched to, once it's running again. Nothing if it doesn't. */
+export function minutesSooner(trip: DisruptedTrip, { arrives }: Pick<OtherJourney, "arrives">) {
+  const minutes = arrives - stayOnTrain(trip).arrives;
+  return trip.over && minutes > 0 ? minutes : null;
+}
+
 /** Stands in for asking the ticketing system, which also knows about tickets bought since. */
 const askTicketingSystem = (trip: DisruptedTrip, { service, ticket }: OtherJourney, tickets: readonly Ticket[]): TicketAnswer => {
   const bought = tickets.some(({ route, lines }) => route === routeName(trip) && lines.includes(service));

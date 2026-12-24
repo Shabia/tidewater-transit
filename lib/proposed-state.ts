@@ -166,6 +166,12 @@ function goBack(state: ProposedState): ProposedState | null {
   }
 }
 
+/** Nobody should buy a ticket to switch once their own train is running again. */
+function closeCheckAndPay(state: ProposedState): ProposedState {
+  if (currentScreen(state).name === "checkAndPay") return goBack(state) ?? state;
+  return { ...state, stacks: setStack(state, "tickets", state.stacks.tickets.filter(({ name }) => name !== "checkAndPay")) };
+}
+
 export function proposedReducer(state: ProposedState, action: ProposedAction): ProposedState {
   const { demo, settings, switches, closedAlerts, say } = state;
   /** What only the proposed update has, unchanged. */
@@ -189,7 +195,7 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       return hasNextStep(demo) && demo.phase === "start" ? { ...state, demo: { ...demo, phase: "changed" } } : state;
 
     case "endDisruption":
-      return hasNextStep(demo) && demo.phase !== "ended" ? { ...state, demo: { ...demo, phase: "ended" } } : state;
+      return hasNextStep(demo) && demo.phase !== "ended" ? closeCheckAndPay({ ...state, demo: { ...demo, phase: "ended" } }) : state;
 
     case "setView":
       return showPhone(state, action.view);
@@ -262,8 +268,12 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       // The button goes, so focus moves to the title instead of being lost.
       return moveTo({ ...state, closedAlerts: [...closedAlerts, action.tripId] }, "stay");
 
-    case "openAlert":
-      return openTrip(openHome(state), action.tripId);
+    case "openAlert": {
+      const home = openHome(state);
+      const trip = findTrip(state, action.tripId);
+      // Once it's over there's nothing to choose, unless they switched.
+      return trip?.over && !trip.switched ? home : openTrip(home, action.tripId);
+    }
 
     case "openApp":
       return openHome(state);

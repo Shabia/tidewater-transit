@@ -1,12 +1,14 @@
+import { Fragment } from "react";
 import { Button } from "@/components/ui/button";
 import { Columns, Group } from "@/components/ui/layout";
 import { LinkList, type LinkListItem } from "@/components/ui/link-list";
 import { MessagePanel } from "@/components/ui/message-panel";
+import { Pill } from "@/components/ui/pill";
 import { ScreenBody, Section } from "@/components/ui/section";
 import { StatusCard } from "@/components/ui/status-card";
 import { Tabs } from "@/components/ui/tabs";
 import { TripCard } from "@/components/ui/tap-card";
-import { Text } from "@/components/ui/text";
+import { Highlight, Text, TextWithIcon } from "@/components/ui/text";
 import { findSituation } from "@/data/disruptions";
 import { isSameTrip, type Trip } from "@/lib/app-state";
 import { listRoutes, summariseRoutes } from "@/lib/disruptions";
@@ -41,6 +43,17 @@ function YourJourney({ trip, dispatch }: Pick<TripProps, "dispatch"> & { trip: S
   );
 }
 
+/** For someone who switched, when their own train would now get them there sooner. It's up to them. */
+function OriginalTrain({ trip, dispatch }: TripProps) {
+  if (trip.sooner === null || !trip.places.home) return null;
+  return (
+    <MessagePanel tone="plain" icon="good" label={`Your original train, ${trip.name}`} title={words.trainRunningAgain(trip)}>
+      <Text>{words.arriveSooner(trip)}</Text>
+      <SwitchBack trip={trip} dispatch={dispatch} />
+    </MessagePanel>
+  );
+}
+
 /** What's wrong with their trips, or nothing if they're all fine. */
 function Alerts({ state, dispatch }: HomeProps) {
   const late = homeAlerts(state);
@@ -52,21 +65,38 @@ function Alerts({ state, dispatch }: HomeProps) {
 /** One of their trips that's affected. With alerts off, it only shows when the trains will really leave. */
 function AffectedTrip({ trip, detail, dispatch }: TripProps & { detail: string }) {
   const open = () => dispatch({ type: "openTrip", tripId: trip.id });
-  const { name, from, to, places, update, switched } = trip;
+  const { name, from, to, places, update, switched, sooner, over, firstEnd } = trip;
   if (switched) {
     return (
       <StatusCard name={name} detail={detail} status={words.serviceAt(switched)} onOpen={open}>
         <Text>{words.arrive(switched)}</Text>
+        {sooner !== null && places.home && <TextWithIcon icon="good">{words.trainRunning(trip)}</TextWithIcon>}
         <SwitchBack trip={trip} dispatch={dispatch} />
       </StatusCard>
     );
   }
-  if (!places.home) {
-    return <TripCard name={name} from={from} to={to} detail={detail} departures={update.nextDepartures.map(formatTime)} onClick={open} />;
+  if (over || !places.home) {
+    return (
+      <TripCard
+        name={name}
+        from={from}
+        to={to}
+        detail={detail}
+        label={places.home && <Pill tone="good">{words.RUNNING_AGAIN}</Pill>}
+        departures={update.nextDepartures.map(formatTime)}
+        onClick={open}
+      />
+    );
   }
   return (
     <StatusCard name={name} detail={detail} status={words.cardLate(trip)} late onOpen={open}>
-      <Text>{words.reason(trip)}</Text>
+      {firstEnd === null ? (
+        <Text>{words.reason(trip)}</Text>
+      ) : (
+        <Text>
+          {words.cause(trip)}, <Highlight>{words.lowerFirst(words.nowEnds(trip))}</Highlight>
+        </Text>
+      )}
       <OtherWays trip={trip} dispatch={dispatch} />
     </StatusCard>
   );
@@ -143,7 +173,10 @@ export function ProposedHome({ state, dispatch }: ProposedProps<"home">) {
   return (
     <ScreenBody>
       {journeysToday(state).map((trip) => (
-        <YourJourney key={trip.id} trip={trip} dispatch={dispatch} />
+        <Fragment key={trip.id}>
+          <YourJourney trip={trip} dispatch={dispatch} />
+          <OriginalTrain trip={trip} dispatch={dispatch} />
+        </Fragment>
       ))}
       <Alerts state={state} dispatch={dispatch} />
       <Columns>

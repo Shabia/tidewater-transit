@@ -10,6 +10,7 @@ import { stayOnTrain, type OfferedJourney } from "@/lib/disruptions";
 import { findTrip, pickedJourney, waysFor } from "@/lib/my-trips";
 import * as words from "@/lib/words";
 import type { ProposedProps } from "../types";
+import { Cause } from "./alerts";
 import { NoStepFree, OnlyStepFree } from "./step-free";
 
 const IF_YOU_SWITCH = "If you switch";
@@ -61,22 +62,38 @@ export function Disruption({ screen, state, dispatch }: ProposedProps<"disruptio
   const trip = findTrip(state, screen.tripId);
   if (!trip) return null;
   const stay = stayOnTrain(trip);
+  const ownTrain = (
+    <JourneyTimesCard
+      mode={trip.train.mode}
+      service={words.yourTrain(trip)}
+      label={trip.over && <Pill tone="good">{words.RUNNING_AGAIN}</Pill>}
+      stepFree={stay.stepFree}
+      ticket={describeTicket(stay)}
+      {...words.times(stay)}
+    />
+  );
+  if (trip.over) {
+    return (
+      <ScreenBody>
+        <Section title="Your train">
+          {ownTrain}
+          <Text secondary size="small">
+            {words.issued(trip)}
+          </Text>
+        </Section>
+      </ScreenBody>
+    );
+  }
   return (
     <ScreenBody>
       <MessagePanel tone="alert" icon="alert" label="Disruption" title={words.trainLate(trip)}>
-        <Text>{words.reason(trip)}</Text>
+        <Cause trip={trip} />
         <Text secondary size="small">
-          {words.issued(trip)}
+          {trip.firstEnd === null ? words.issued(trip) : words.issuer(trip)}
         </Text>
       </MessagePanel>
       <Section title="Arrive if you stay">
-        <JourneyTimesCard
-          mode={trip.train.mode}
-          service={words.yourTrain(trip)}
-          stepFree={stay.stepFree}
-          ticket={describeTicket(stay)}
-          {...words.times(stay)}
-        />
+        {ownTrain}
       </Section>
       <Section title={IF_YOU_SWITCH}>
         <OtherJourneys screen={screen} state={state} dispatch={dispatch} />

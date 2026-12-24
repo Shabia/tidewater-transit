@@ -7,7 +7,7 @@ import { formatTime } from "./time";
 /** The words about disruptions that have something from the data in them. They come from the brief, so change them there first. */
 
 const vehicle = (mode: Mode) => (mode === "bus" ? "bus" : "train");
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+export const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const late = (minutes: number) => `${minutes} min late`;
 
 export const NO_OTHER_WAY = "No alternative routes available";
@@ -16,12 +16,20 @@ type Trip = Pick<DisruptedTrip, "name" | "train" | "update">;
 
 export const lateTitle = ({ name, update }: Trip) => `${name}: ${late(update.notInRecord.minutesLate)}`;
 export const reason = ({ update: { record } }: Trip) => `${record.reason}, ends around ${formatTime(record.endsAround)}`;
+/** For when the end time has its own line. */
+export const cause = ({ update: { record } }: Trip) => record.reason;
+export const nowEnds = ({ update: { record } }: Trip) => `Now ends around ${formatTime(record.endsAround)}`;
+export const endWas = ({ firstEnd, update }: Trip & Pick<DisruptedTrip, "firstEnd">) =>
+  firstEnd === null ? null : `It was ${formatTime(firstEnd)}. Updated ${formatTime(update.notInRecord.updatedAt)}`;
+/** For the lock screen, where there's less room. */
+export const nowEndsNot = (trip: Trip, firstEnd: number) => `${nowEnds(trip)}, not ${formatTime(firstEnd)}`;
 export const tripsDisrupted = (count: number) => `${count} of your trips are disrupted`;
 
 const trainTime = ({ train }: Pick<Trip, "train">) => formatTime(train.departs);
 export const cardLate = (trip: Trip) => `${trainTime(trip)}, ${late(trip.update.notInRecord.minutesLate)}`;
 export const trainLate = (trip: Trip) => `${trainTime(trip)} is ${late(trip.update.notInRecord.minutesLate)}`;
 export const yourTrain = ({ train }: Pick<Trip, "train">) => `Your ${vehicleAt(train)}`;
+export const issuer = ({ update }: Trip) => update.notInRecord.issuedBy;
 export const issued = ({ update: { notInRecord } }: Trip) => `${notInRecord.issuedBy}, updated ${formatTime(notInRecord.updatedAt)}`;
 
 type Times = { departs: number; arrives: number; minutesLate: number };
@@ -50,6 +58,13 @@ export const switchedTo = (journey: SwitchedJourney) =>
   journey.paid ? `Ticket bought. You’ve switched to the ${serviceAt(journey)} for today` : `You’ve switched to the ${vehicleAt(journey)} for today`;
 export const yourJourney = (journey: SwitchedJourney) => `Your journey: ${vehicleAt(journey)}`;
 export const stillHaveTicket = ({ service }: SwitchedJourney) => `You’ll still have your ${service} ticket.`;
+
+export const RUNNING_AGAIN = "Running again";
+export const tripRunningAgain = ({ name }: Trip) => `${name} is running again`;
+export const nowLeaves = (trip: Trip) => `${trainTime(trip)} now leaves at ${formatTime(trip.update.notInRecord.newDeparture)}.`;
+export const trainRunningAgain = (trip: Trip) => `${yourTrain(trip)} is running again`;
+export const trainRunning = (trip: TripNow) => `${vehicleAt(trip.train)} is running, arrive ${formatTime(stayOnTrain(trip).arrives)}`;
+export const arriveSooner = (trip: TripNow) => `Arrive ${formatTime(stayOnTrain(trip).arrives)} - ${trip.sooner} min sooner`;
 
 export const originalTrain = ({ train }: Pick<Trip, "train">) => `${formatTime(train.departs)} ${train.line} ${vehicle(train.mode)}`;
 export const originalArrival = (trip: TripNow) => arrive(stayOnTrain(trip));
