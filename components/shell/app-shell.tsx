@@ -16,6 +16,7 @@ import {
 import { loadState, saveState } from "@/lib/saved-state";
 import { lookUpScreen } from "@/screens";
 import { PhoneFrame } from "./phone-frame";
+import { StatusMessage, type StatusText } from "./status-message";
 import styles from "./app-shell.module.css";
 
 const tabs = [
@@ -52,6 +53,7 @@ function useSavedState(): [AppState, Dispatch<Action>] {
 }
 
 const NOTICE_MS = 6000;
+const RESET_MESSAGE_MS = 4000;
 
 /** Clears a confirmation after a while, unless it's one that stays. */
 function useNoticeTimer({ notice }: AppState, dispatch: Dispatch<Action>) {
@@ -65,14 +67,16 @@ function useNoticeTimer({ notice }: AppState, dispatch: Dispatch<Action>) {
 /** After each move, focuses the new title and scrolls to the top or to where the person left off. */
 function useMoves(state: AppState, dispatch: Dispatch<Action>) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const scrollRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  // On short screens this scrolls instead of `main`, taking the header with it. Only one of them can scroll at a time.
+  const contentRef = useRef<HTMLDivElement>(null);
   const positions = useRef(new Map<string, number>());
   const place = `${state.tab}/${currentStack(state).length}`;
 
   useLayoutEffect(() => {
     if (state.move.count === 0) return;
     const top = state.move.to === "remembered" ? (positions.current.get(place) ?? 0) : 0;
-    if (scrollRef.current) scrollRef.current.scrollTop = top;
+    for (const ref of [mainRef, contentRef]) if (ref.current) ref.current.scrollTop = top;
     titleRef.current?.focus({ preventScroll: true });
   }, [state.move, place]);
 
@@ -87,38 +91,45 @@ function useMoves(state: AppState, dispatch: Dispatch<Action>) {
 
   // Saved on the way out, because scroll events can arrive after the screen has changed.
   const act = (action: Action) => {
-    positions.current.set(place, scrollRef.current?.scrollTop ?? 0);
+    positions.current.set(place, Math.max(mainRef.current?.scrollTop ?? 0, contentRef.current?.scrollTop ?? 0));
     dispatch(action);
   };
-  return { titleRef, scrollRef, act };
+  return { titleRef, mainRef, contentRef, act };
 }
 
 export function AppShell() {
   const [state, dispatch] = useSavedState();
-  const { titleRef, scrollRef, act } = useMoves(state, dispatch);
+  const { titleRef, mainRef, contentRef, act } = useMoves(state, dispatch);
   useNoticeTimer(state, dispatch);
-  const [message, setMessage] = useState("");
+  const [resetMessage, setResetMessage] = useState<StatusText | null>(null);
 
   const screen = currentScreen(state);
-  const { title, Body, readOnly, hero } = lookUpScreen(screen, state);
+  const { title, pageTitle, Body, readOnly, hero } = lookUpScreen(screen, state);
   const { notice } = state;
   const canGoBack = currentStack(state).length > 1;
 
+  useEffect(() => {
+    if (!resetMessage) return;
+    const timer = window.setTimeout(() => setResetMessage(null), RESET_MESSAGE_MS);
+    return () => window.clearTimeout(timer);
+  }, [resetMessage]);
+
   const reset = () => {
     act({ type: "reset" });
-    setMessage("Prototype reset");
-    window.setTimeout(() => setMessage(""), 4000);
+    setResetMessage({ text: "Prototype reset" });
   };
 
   return (
-    <PhoneFrame onReset={reset} message={message}>
-      <ScreenHeader title={title} titleRef={titleRef} hero={hero} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
-      <main ref={scrollRef} className={styles.screen} tabIndex={readOnly ? 0 : undefined}>
-        <Body screen={screen} state={state} dispatch={act} />
-      </main>
-      <p role="status" className={styles.visuallyHidden}>
-        {notice?.text}
-      </p>
+    <PhoneFrame onReset={reset} message={resetMessage}>
+      {/* React moves this to the head. The layout sets no title, because Next would write it over this one. */}
+      <title>{`${pageTitle}, Tidewater Transit`}</title>
+      <div ref={contentRef} className={styles.content}>
+        <ScreenHeader title={title} titleRef={titleRef} hero={hero} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
+        <main ref={mainRef} className={styles.screen} tabIndex={readOnly ? 0 : undefined}>
+          <Body screen={screen} state={state} dispatch={act} />
+        </main>
+      </div>
+      <StatusMessage message={notice} className={styles.visuallyHidden} />
       {notice && (
         <NoticeBar
           text={notice.text}

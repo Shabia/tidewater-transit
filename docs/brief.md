@@ -125,6 +125,7 @@ Use the lines, stops, travel times and frequencies in the reference file. Keep t
 
 ## Accessibility
 
+- Use the `wcag-2.2-aa` skill for all interface work in this project
 - Text contrast at least 4.5 to 1, and 3 to 1 for large text, icons and control edges
 - Touch targets at least 44 by 44 pixels
 - Everything works by keyboard, with a visible focus ring

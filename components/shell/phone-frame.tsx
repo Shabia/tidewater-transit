@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { formatTime, NOW } from "@/lib/time";
 import styles from "./phone-frame.module.css";
+import { StatusMessage, type StatusText } from "./status-message";
 
-type PhoneFrameProps = { children: ReactNode; onReset: () => void; message: string };
+type PhoneFrameProps = { children: ReactNode; onReset: () => void; message: StatusText | null };
 
 /** A phone drawn around the app on a computer. On a real phone the app fills the screen. */
 export function PhoneFrame({ children, onReset, message }: PhoneFrameProps) {
@@ -20,9 +21,7 @@ export function PhoneFrame({ children, onReset, message }: PhoneFrameProps) {
         <Button kind="text" onClick={onReset}>
           Reset the prototype
         </Button>
-        <p role="status" className={styles.message}>
-          {message}
-        </p>
+        <StatusMessage message={message} className={styles.message} />
       </div>
     </div>
   );

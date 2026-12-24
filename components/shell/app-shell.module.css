@@ -1,3 +1,10 @@
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .screen {
   flex: 1;
   min-height: 0;
@@ -6,6 +13,7 @@
   /* Covers the end of the ribbon on Home. */
   position: relative;
   background: var(--color-background);
+  scroll-padding-block: 8px; /* Room for the focus ring when tabbing scrolls the screen. */
 }
 
 .visuallyHidden {
@@ -21,4 +29,22 @@
 /* Drawn inside, because the edges of the phone would hide it. */
 .screen:focus-visible {
   outline-offset: -3px;
+}
+
+/*
+ * A phone on its side, or a page zoomed in to 400%. The header scrolls away with the screen, so there's
+ * room to read. The phone frame needs 500 pixels, so it never applies at the same time.
+ */
+@media (max-height: 499.98px) {
+  .content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
+    background: var(--color-background);
+  }
+
+  .screen {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
 }

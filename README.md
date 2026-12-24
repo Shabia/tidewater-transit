@@ -2,7 +2,7 @@
 
 A clickable web prototype of the Tidewater Transit app as it is today. It has no disruption feature, on purpose: this is the starting point for one. Everything in it is sample data.
 
-**Status:** version 2, with tabs on Home and a new UI kit. Approved on 2026-12-24 and tagged `current-app-v2`. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [the plan](docs/stage-1-plan.md) and [the AI log](docs/ai-log.md).
+**Status:** approved on 2026-12-24 as the blank starting point for the new feature. See [the brief](docs/brief.md), [its update](docs/brief-update-2.md), [the plan](docs/stage-1-plan.md) and [the AI log](docs/ai-log.md).
 
 ## Run it
 

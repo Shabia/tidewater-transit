@@ -19,6 +19,8 @@ import type { ScreenName, ScreenOf, ScreenProps } from "./types";
 
 type Entry<Name extends ScreenName> = {
   title: string | ((screen: ScreenOf<Name>, state: AppState) => string);
+  /** The name in the browser's title, when the heading doesn't say which screen this is. */
+  pageTitle?: string;
   Body: ComponentType<ScreenProps<Name>>;
   /** Nothing in it to tab to, so the screen itself takes focus. Otherwise a keyboard can't scroll it. */
   readOnly?: boolean;
@@ -27,7 +29,7 @@ type Entry<Name extends ScreenName> = {
 };
 
 const screens: { [Name in ScreenName]: Entry<Name> } = {
-  home: { title: `Good morning, ${person.firstName}`, Body: Home, hero: true },
+  home: { title: `Good morning, ${person.firstName}`, pageTitle: "Home", Body: Home, hero: true },
   plan: { title: "Plan a journey", Body: Plan },
   results: { title: "Journeys", Body: Results },
   details: { title: "Journey details", Body: Details },
@@ -46,6 +48,7 @@ const screens: { [Name in ScreenName]: Entry<Name> } = {
 
 /** The title, body and settings for whichever screen is open. */
 export function lookUpScreen<Name extends ScreenName>(screen: ScreenOf<Name>, state: AppState) {
-  const { title, Body, readOnly = false, hero = false } = screens[screen.name] as unknown as Entry<Name>;
-  return { title: typeof title === "function" ? title(screen, state) : title, Body, readOnly, hero };
+  const { title: entryTitle, pageTitle, Body, readOnly = false, hero = false } = screens[screen.name] as unknown as Entry<Name>;
+  const title = typeof entryTitle === "function" ? entryTitle(screen, state) : entryTitle;
+  return { title, pageTitle: pageTitle ?? title, Body, readOnly, hero };
 }

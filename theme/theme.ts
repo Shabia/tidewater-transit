@@ -3,7 +3,8 @@ import { tokens } from "./tokens";
 
 const { color, radius, spacing, shadow, touchTarget } = tokens;
 
-const focusOnDark = { "& :focus-visible, & .Mui-focusVisible": { outlineColor: "currentColor" } };
+// The usual violet ring is below 3 to 1 on navy. Both classes are needed to win over the kit's own ring.
+const focusOnDark = { "& .MuiButtonBase-root.Mui-focusVisible": { outlineColor: "currentColor" } };
 
 export const theme = createTheme({
   palette: {
@@ -72,7 +73,12 @@ export const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: { backgroundColor: color.surface },
+        root: {
+          backgroundColor: color.surface,
+          // The same ring as everything else. The kit only thickens the edge, which is easy to miss, most of all in red.
+          "&.Mui-focused": { outline: `3px solid ${color.primary}`, outlineOffset: 2 },
+          "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderWidth: 1 },
+        },
         input: { height: "1.5em", padding: `${spacing * 1.5}px ${spacing * 1.75}px` },
         notchedOutline: { top: 0, borderColor: color.controlBorder, "& legend": { display: "none" } },
       },

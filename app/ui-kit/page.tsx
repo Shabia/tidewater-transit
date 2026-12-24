@@ -82,10 +82,10 @@ export default function UiKit() {
       <div className={styles.columns}>
         <Section title="Headers">
           <div className={styles.sample}>
-            <ScreenHeader title="Good morning, Sam" titleRef={null} hero />
+            <ScreenHeader title="Good morning, Sam" example hero />
           </div>
           <div className={styles.sample}>
-            <ScreenHeader title="Journey details" titleRef={null} onBack={nothing} />
+            <ScreenHeader title="Journey details" example onBack={nothing} />
           </div>
         </Section>
 

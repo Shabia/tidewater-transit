@@ -7,16 +7,18 @@ import { Ribbon } from "./ribbon";
 
 type ScreenHeaderProps = {
   title: string;
-  titleRef: Ref<HTMLHeadingElement>;
+  titleRef?: Ref<HTMLHeadingElement>;
   onBack?: () => void;
   /** A tall header with a large title and the ribbon behind it. */
   hero?: boolean;
+  /** Looks the same, but isn't a real header or heading. For showing one on the UI kit page. */
+  example?: boolean;
 };
 
-export function ScreenHeader({ title, titleRef, onBack, hero = false }: ScreenHeaderProps) {
+export function ScreenHeader({ title, titleRef, onBack, hero = false, example = false }: ScreenHeaderProps) {
   return (
     <Box
-      component="header"
+      component={example ? "div" : "header"}
       sx={{
         position: "relative",
         display: "flex",
@@ -42,7 +44,7 @@ export function ScreenHeader({ title, titleRef, onBack, hero = false }: ScreenHe
         </MuiIconButton>
       )}
       {/* Takes focus after each move, so screen readers hear the title. */}
-      <Typography variant={hero ? "h4" : "h5"} component="h1" ref={titleRef} tabIndex={-1} sx={{ position: "relative" }}>
+      <Typography variant={hero ? "h4" : "h5"} component={example ? "p" : "h1"} ref={titleRef} tabIndex={example ? undefined : -1} sx={{ position: "relative" }}>
         {title}
       </Typography>
     </Box>
