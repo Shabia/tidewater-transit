@@ -47,7 +47,7 @@ describe("switching", () => {
   });
 
   it("keeps the tab that was open on Home", () => {
-    expect(showing(swap(act(initialPrototype, { type: "selectHomeTab", tab: "info" }))).homeTab).toBe("info");
+    expect(showing(swap(act(initialPrototype, { type: "selectHomeTab", tab: "recent" }))).homeTab).toBe("recent");
   });
 
   it("opens Home when the other version doesn't have the screen", () => {

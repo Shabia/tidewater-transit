@@ -46,7 +46,7 @@ const nothing = () => {};
 
 /** Every part of the kit in one place. Not linked from the prototype. */
 export default function UiKit() {
-  const [tab, setTab] = useState<"saved" | "recent" | "info">("saved");
+  const [tab, setTab] = useState<"saved" | "recent">("saved");
   const [appTab, setAppTab] = useState<"home" | "plan" | "tickets" | "account">("home");
   const [ticket, setTicket] = useState<"single" | "day">("single");
   const [version, setVersion] = useState<"current" | "proposed">("proposed");
@@ -143,7 +143,6 @@ export default function UiKit() {
             tabs={[
               { id: "saved", title: "Saved trips" },
               { id: "recent", title: "Recent trips" },
-              { id: "info", title: "Travel info" },
             ]}
             selected={tab}
             onSelect={setTab}

@@ -3,6 +3,9 @@ import { tokens } from "./tokens";
 
 const { color, radius, spacing, touchTarget } = tokens;
 
+/** The small buttons that switch versions, and the taller area around each one that can be pressed. */
+const toggle = { height: 32, target: 44 };
+
 // The usual green ring is below 3 to 1 on the dark bar. Both classes are needed to win over the kit's own ring.
 const focusOnDark = { "& .MuiButtonBase-root.Mui-focusVisible": { outlineColor: "currentColor" } };
 
@@ -55,16 +58,18 @@ export const theme = createTheme({
     MuiToggleButton: {
       styleOverrides: {
         root: {
-          minHeight: touchTarget,
-          padding: `${spacing / 2}px ${spacing * 1.5}px`,
+          minHeight: toggle.height,
+          padding: `${spacing / 2}px ${spacing * 1.25}px`,
+          borderRadius: radius.control,
+          fontSize: "0.8125rem",
           lineHeight: 1.25,
+          // Looks small, but can be pressed anywhere in the taller target. The extra 1 is the border.
+          "&::after": { content: '""', position: "absolute", inset: `${-(toggle.target - toggle.height) / 2 - 1}px -1px` },
           color: color.primary,
           borderColor: color.accentBorder,
           backgroundColor: color.surface,
           "&:hover": { backgroundColor: color.tint },
           "&.Mui-selected, &.Mui-selected:hover": { color: color.onPrimary, backgroundColor: color.primary, borderColor: color.primary },
-          // Above the button next to it, which would cover part of the ring.
-          "&.Mui-focusVisible": { zIndex: 1 },
         },
       },
     },

@@ -57,12 +57,15 @@ Put this table in the README.
 ## Screens
 
 ### Home
-- Greeting
-- **Saved trips**, with an Edit action that opens the full list. Each trip shows its name, from, to and next three departures. Tapping one opens its journey results
-- Plan a journey button
-- Recently planned trips, up to three
-- Link to Network status
-- Empty state when nothing is saved: explain how to save a trip
+
+In this order:
+
+1. Greeting
+2. Two buttons side by side: **Plan a journey** (filled) opens the Plan tab, and **Buy a ticket** (outlined) opens the Buy a ticket screen directly. If they don't fit side by side, such as with large text, they stack
+3. Two tabs, with Saved trips open by default:
+   - **Saved trips:** each trip shows its name, from, to and next three departures. Tapping one opens its journey results. An "Edit saved trips" link below opens the full list. Empty state when nothing is saved: explain how to save a trip
+   - **Recent trips:** up to three
+4. **Travel info** heading with a link to Network status, whichever tab is open
 
 ### Plan
 - **Saved trips** as shortcuts at the top. Tapping one opens its journey results
@@ -81,7 +84,7 @@ Put this table in the README.
 - Each part of the journey: line, stops, times, and where to change
 - Buy a ticket
 - Save or remove trip
-- Opening this screen adds the trip to Recently planned
+- Opening this screen adds the trip to Recent trips
 
 ### Tickets
 - List of tickets, including a sample monthly pass
@@ -118,8 +121,8 @@ Use the lines, stops, travel times and frequencies in the reference file. Keep t
 | --- | --- |
 | Person | Sam Taylor, sam@example.com |
 | Saved trip 1 | Home to work: Northquay to Harbour Central |
-| Saved trip 2 | School run: Northquay to Fenwick Park |
-| Recently planned | Harbour Central to University |
+| Saved trip 2 | Gym: Harbour Central to University |
+| Recent trip | Riverside to Millbrook |
 | Ticket | Monthly pass, valid on Coast Line |
 | Card | Ending 4242 |
 

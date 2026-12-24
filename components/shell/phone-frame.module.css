@@ -21,8 +21,11 @@
 /* Big enough for the frame. A phone on its side is wide but too short, so it stays full screen. */
 @media (min-width: 600px) and (min-height: 500px) {
   .page {
+    /* The phone is in the middle, with the controls in the space on its left. In a narrow window it moves over to fit them. */
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+    column-gap: calc(var(--space) * 2);
     align-items: center;
-    justify-content: center;
     height: auto;
     min-height: 100dvh;
     padding: calc(var(--space) * 2);
@@ -33,7 +36,8 @@
     box-sizing: content-box;
     flex: none;
     width: 390px;
-    height: 800px;
+    /* Shorter in a short window, so the whole phone shows without scrolling the page. The 20px is its border. */
+    height: min(800px, 100dvh - var(--space) * 4 - 20px);
     border: 10px solid var(--color-frame);
     border-radius: 52px;
     box-shadow: 0 40px 80px -32px rgb(16 41 43 / 0.35);

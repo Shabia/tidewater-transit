@@ -2,17 +2,9 @@
 
 These changes replace the matching parts of [the brief](brief.md). They come from Shabia's message, because the updated `build-current-app.md` hasn't been added to the project yet. The updated reference file has.
 
-## Home, in this order
+## Home
 
-1. Greeting
-2. "Plan a journey" button, first on the screen
-3. Three tabs: Saved trips (open by default), Recent trips, Travel info
-
-| Tab | What it shows |
-| --- | --- |
-| Saved trips | Each trip's name, route and next three departures, with an "Edit saved trips" link below |
-| Recent trips | Up to three trips |
-| Travel info | Links to Network status and Buy a ticket |
+Home changed again on 24 December 2026. [The brief](brief.md) describes it as it is now, along with this sample data.
 
 ## Sample data
 

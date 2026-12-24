@@ -23,8 +23,8 @@ export function Controls({ version, onSwitch, onReset, message }: ControlsProps)
   return (
     <section aria-label="Prototype controls" className={styles.controls}>
       <div className={styles.row}>
-        <Toggle label="Version" options={options} selected={version} onSelect={onSwitch} />
-        <Button kind="text" onClick={onReset}>
+        <Toggle label="Version" options={options} selected={version} onSelect={onSwitch} className={styles.versions} />
+        <Button kind="text" small onClick={onReset}>
           Reset<span className={styles.wideOnly}>&nbsp;the prototype</span>
         </Button>
       </div>

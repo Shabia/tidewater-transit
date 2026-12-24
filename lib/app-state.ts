@@ -13,7 +13,7 @@ export const tabIds = ["home", "plan", "tickets", "account"] as const;
 export type TabId = (typeof tabIds)[number];
 
 /** The tabs on Home itself. */
-export const homeTabIds = ["saved", "recent", "info"] as const;
+export const homeTabIds = ["saved", "recent"] as const;
 export type HomeTabId = (typeof homeTabIds)[number];
 
 export type Day = "Today" | "Tomorrow";

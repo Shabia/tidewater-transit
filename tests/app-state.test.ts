@@ -33,7 +33,7 @@ describe("moving between screens", () => {
   });
 
   it("puts everything back on reset", () => {
-    const state = run({ type: "selectHomeTab", tab: "info" }, openStatus, { type: "setNotifications", setting: "off" }, { type: "removeTrip", from: "Northquay", to: "Harbour Central" }, { type: "reset" });
+    const state = run({ type: "selectHomeTab", tab: "recent" }, openStatus, { type: "setNotifications", setting: "off" }, { type: "removeTrip", from: "Northquay", to: "Harbour Central" }, { type: "reset" });
     expect({ ...state, move: null }).toEqual({ ...initialState, move: null });
   });
 
@@ -48,8 +48,8 @@ describe("Home tabs", () => {
   });
 
   it("remembers the last one opened after leaving Home and tapping Home again", () => {
-    const state = run({ type: "selectHomeTab", tab: "info" }, { type: "selectTab", tab: "plan" }, { type: "selectTab", tab: "home" }, { type: "selectTab", tab: "home" });
-    expect(state.homeTab).toBe("info");
+    const state = run({ type: "selectHomeTab", tab: "recent" }, { type: "selectTab", tab: "plan" }, { type: "selectTab", tab: "home" }, { type: "selectTab", tab: "home" });
+    expect(state.homeTab).toBe("recent");
   });
 
   it("isn't a move, so focus stays on the tab", () => {

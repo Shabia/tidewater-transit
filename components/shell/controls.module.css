@@ -25,16 +25,33 @@
   white-space: nowrap;
 }
 
-/* Matches the phone frame. */
+/* In the left corner, beside the phone. Matches the phone frame. */
 @media (min-width: 600px) and (min-height: 500px) {
   .controls {
+    align-self: start;
+    justify-self: start;
     padding: 0;
-    text-align: center;
     border: 0;
   }
 
+  .row,
+  .versions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Leaves room for the touch target of the button above, which is taller than it looks. */
   .row {
-    gap: var(--space);
+    gap: 6px;
+  }
+
+  .versions {
+    align-items: stretch;
+  }
+
+  /* Lines up the words of the reset button with the words above it. */
+  .row > :last-child {
+    margin-left: 6px;
   }
 
   .message,
@@ -44,10 +61,13 @@
     height: auto;
     overflow: visible;
     clip-path: none;
+    white-space: normal;
   }
 
   .message {
-    min-height: 1.5em;
-    padding-block: calc(var(--space) / 2);
+    /* Wraps to the width of the buttons, so a long message can't push the phone along. */
+    width: 0;
+    min-width: 100%;
+    font-size: 0.8125rem;
   }
 }

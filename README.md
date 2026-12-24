@@ -22,11 +22,11 @@ The app's clock is fixed at 07:40 on a weekday.
 
 ## Switch between the versions
 
-Use the switch at the top, above the phone. On a real phone it's a slim bar above the app. The prototype opens on the proposed update.
+Use the switch in the left corner, beside the phone. On a real phone it's a slim bar above the app. The prototype opens on the proposed update.
 
 - Switching opens the same screen in the other version. If that version doesn't have the screen, or doesn't have that ticket, it opens Home.
 - Each version keeps its own data, such as saved trips and tickets.
-- "Reset the prototype" next to the switch resets only the version you're looking at. Adding `?reset` to the address does the same.
+- "Reset the prototype" by the switch resets only the version you're looking at. Adding `?reset` to the address does the same.
 
 To change the proposed update, add or replace screens in `proposed` in `screens/index.ts`. Both versions use the same components, so a change to one of those shows in both.
 
@@ -56,7 +56,7 @@ The look is called Harbour: deep sea green, flat cards, and waves with an orange
 | iOS and Android app for a regional rail and bus network | All stops, lines, times, prices and names |
 | Home, Plan, Tickets and Account tabs | The layout of every screen |
 | People can plan a journey, buy tickets and save favourite trips | Where saved trips appear: Home, Plan and Account |
-| | The order of Home: plan a journey, then saved trips, recent trips and travel info as tabs |
+| | The order of Home: plan a journey and buy a ticket, then saved trips and recent trips as tabs, then travel info |
 | A network status page that lists everything | That the status page sits inside the app |
 | Notifications can be push, in app only or off, and include marketing | The exact wording of the setting |
 | Some people have a monthly pass | Which lines each ticket covers |

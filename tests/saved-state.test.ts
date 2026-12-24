@@ -18,6 +18,8 @@ describe("reading what was saved in the browser", () => {
   it("opens Saved trips when no Home tab was saved", () => {
     expect(read(change({ homeTab: undefined }))?.homeTab).toBe("saved");
     expect(read(change({ homeTab: "favourites" }))?.homeTab).toBe("saved");
+    // Travel info used to be a tab.
+    expect(read(change({ homeTab: "info" }))?.homeTab).toBe("saved");
   });
 
   it.each([

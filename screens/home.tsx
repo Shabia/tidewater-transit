@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { Group } from "@/components/ui/layout";
+import { Columns, Group } from "@/components/ui/layout";
 import { LinkList } from "@/components/ui/link-list";
-import { ScreenBody } from "@/components/ui/section";
+import { ScreenBody, Section } from "@/components/ui/section";
 import { Tabs } from "@/components/ui/tabs";
 import { TripCard } from "@/components/ui/tap-card";
 import { Text } from "@/components/ui/text";
@@ -14,7 +14,6 @@ import type { ScreenProps } from "./types";
 const tabs: { id: HomeTabId; title: string }[] = [
   { id: "saved", title: "Saved trips" },
   { id: "recent", title: "Recent trips" },
-  { id: "info", title: "Travel info" },
 ];
 
 const nextDepartures = (from: string, to: string) =>
@@ -62,42 +61,38 @@ function RecentTrips({ state, dispatch }: HomeProps) {
   );
 }
 
-function TravelInfo({ state, dispatch }: HomeProps) {
-  const { from, to } = state.planForm;
-  return (
-    <LinkList
-      items={[
-        {
-          key: "status",
-          icon: "info",
-          title: "Network status",
-          detail: "All lines and routes",
-          onClick: () => dispatch({ type: "open", screen: { name: "networkStatus" } }),
-        },
-        {
-          key: "buy",
-          icon: "tickets",
-          title: "Tickets and prices",
-          detail: "Buy a ticket",
-          onClick: () => dispatch({ type: "open", screen: { name: "buy", from, to, type: "Single", journey: null } }),
-        },
-      ]}
-    />
-  );
-}
-
-const panels = { saved: SavedTrips, recent: RecentTrips, info: TravelInfo };
+const panels = { saved: SavedTrips, recent: RecentTrips };
 
 export function Home({ state, dispatch }: ScreenProps<"home">) {
   const Panel = panels[state.homeTab];
+  const { from, to } = state.planForm;
   return (
     <ScreenBody>
-      <Button forward onClick={() => dispatch({ type: "selectTab", tab: "plan", fresh: true })}>
-        Plan a journey
-      </Button>
+      <Columns>
+        <Button onClick={() => dispatch({ type: "selectTab", tab: "plan", fresh: true })}>Plan a journey</Button>
+        <Button
+          kind="secondary"
+          onClick={() => dispatch({ type: "open", screen: { name: "buy", from, to, type: "Single", journey: null } })}
+        >
+          Buy a ticket
+        </Button>
+      </Columns>
       <Tabs label="Your trips" tabs={tabs} selected={state.homeTab} onSelect={(tab) => dispatch({ type: "selectHomeTab", tab })}>
         <Panel state={state} dispatch={dispatch} />
       </Tabs>
+      <Section title="Travel info">
+        <LinkList
+          items={[
+            {
+              key: "status",
+              icon: "info",
+              title: "Network status",
+              detail: "All lines and routes",
+              onClick: () => dispatch({ type: "open", screen: { name: "networkStatus" } }),
+            },
+          ]}
+        />
+      </Section>
     </ScreenBody>
   );
 }
