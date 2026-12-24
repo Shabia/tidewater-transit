@@ -29,7 +29,7 @@ export function Details({ screen, state, dispatch }: ScreenProps<"details">) {
         <JourneyParts legs={legs} />
       </Card>
       <Group>
-        <Button onClick={() => dispatch({ type: "open", screen: { name: "buy", from, to, type: "Single", journey } })}>
+        <Button forward onClick={() => dispatch({ type: "open", screen: { name: "buy", from, to, type: "Single", journey } })}>
           Buy a ticket
         </Button>
         <Button

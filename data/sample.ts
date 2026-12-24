@@ -7,10 +7,10 @@ export const person = { firstName: "Sam", name: "Sam Taylor", email: "sam@exampl
 
 export const savedTrips: SavedTrip[] = [
   { id: 1, name: "Home to work", from: "Northquay", to: "Harbour Central" },
-  { id: 2, name: "School run", from: "Northquay", to: "Fenwick Park" },
+  { id: 2, name: "Gym", from: "Harbour Central", to: "University" },
 ];
 
-export const recentTrips: RecentTrip[] = [{ from: "Harbour Central", to: "University" }];
+export const recentTrips: RecentTrip[] = [{ from: "Riverside", to: "Millbrook" }];
 
 export type TicketType = "Single" | "Day ticket" | "Monthly pass";
 export type Ticket = {

@@ -8,13 +8,12 @@ import {
   currentScreen,
   currentStack,
   initialState,
-  loadState,
   reducer,
-  saveState,
   type Action,
   type AppState,
   type TabId,
 } from "@/lib/app-state";
+import { loadState, saveState } from "@/lib/saved-state";
 import { lookUpScreen } from "@/screens";
 import { PhoneFrame } from "./phone-frame";
 import styles from "./app-shell.module.css";
@@ -101,7 +100,7 @@ export function AppShell() {
   const [message, setMessage] = useState("");
 
   const screen = currentScreen(state);
-  const { title, Body, readOnly } = lookUpScreen(screen, state);
+  const { title, Body, readOnly, hero } = lookUpScreen(screen, state);
   const { notice } = state;
   const canGoBack = currentStack(state).length > 1;
 
@@ -113,7 +112,7 @@ export function AppShell() {
 
   return (
     <PhoneFrame onReset={reset} message={message}>
-      <ScreenHeader title={title} titleRef={titleRef} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
+      <ScreenHeader title={title} titleRef={titleRef} hero={hero} onBack={canGoBack ? () => act({ type: "back" }) : undefined} />
       <main ref={scrollRef} className={styles.screen} tabIndex={readOnly ? 0 : undefined}>
         <Body screen={screen} state={state} dispatch={act} />
       </main>

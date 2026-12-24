@@ -3,6 +3,7 @@ import MuiCard from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
+import { Ribbon } from "./ribbon";
 
 /** Things side by side. The first grows to fill the space. */
 export function Beside({ children, end }: { children: ReactNode; end: ReactNode }) {
@@ -24,13 +25,23 @@ export function Columns({ children }: { children: ReactNode }) {
 }
 
 /** Closely related things, stacked. */
-export function Group({ children, gap = 1 }: { children: ReactNode; gap?: 0 | 1 | 2 }) {
-  return <Stack spacing={gap}>{children}</Stack>;
+export function Group({ children, gap = 1 }: { children: ReactNode; gap?: 0 | 1 | 1.5 | 2 }) {
+  return (
+    <Stack useFlexGap spacing={gap}>
+      {children}
+    </Stack>
+  );
 }
 
-export function Card({ children }: { children: ReactNode }) {
+/** `ribbon` puts a band of colour along the top. Only for a ticket. */
+export function Card({ children, ribbon = false }: { children: ReactNode; ribbon?: boolean }) {
   return (
     <MuiCard>
+      {ribbon && (
+        <Box sx={{ position: "relative", height: 96 }}>
+          <Ribbon />
+        </Box>
+      )}
       <CardContent sx={{ "&:last-child": { pb: 2 } }}>{children}</CardContent>
     </MuiCard>
   );

@@ -14,7 +14,7 @@ export function Help({ dispatch }: ScreenProps<"help">) {
       </Section>
       <Section title="Delays">
         <Text>Check Network status for all lines and routes.</Text>
-        <Button kind="secondary" onClick={() => dispatch({ type: "open", screen: { name: "networkStatus" } })}>
+        <Button kind="secondary" forward onClick={() => dispatch({ type: "open", screen: { name: "networkStatus" } })}>
           Open network status
         </Button>
       </Section>

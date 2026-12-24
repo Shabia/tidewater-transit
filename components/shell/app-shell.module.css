@@ -3,6 +3,9 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Covers the end of the ribbon on Home. */
+  position: relative;
+  background: var(--color-background);
 }
 
 .visuallyHidden {

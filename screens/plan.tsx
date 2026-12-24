@@ -55,7 +55,7 @@ export function Plan({ state, dispatch }: ScreenProps<"plan">) {
         <SelectField label="Day" options={days} value={form.day} onChange={(day) => edit({ day: day as Day })} />
         <TimeField label="Leave after" value={form.time} onChange={(time) => edit({ time })} error={errors.time} inputRef={timeRef} />
       </Columns>
-      <Button onClick={findJourneys}>Find journeys</Button>
+      <Button forward onClick={findJourneys}>Find journeys</Button>
     </Group>
   );
 

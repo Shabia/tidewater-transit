@@ -19,7 +19,7 @@ export function Tickets({ state, dispatch }: ScreenProps<"tickets">) {
           />
         ))}
       </Group>
-      <Button onClick={() => dispatch({ type: "open", screen: { name: "buy", from, to, type: "Single", journey: null } })}>
+      <Button forward onClick={() => dispatch({ type: "open", screen: { name: "buy", from, to, type: "Single", journey: null } })}>
         Buy a ticket
       </Button>
     </ScreenBody>

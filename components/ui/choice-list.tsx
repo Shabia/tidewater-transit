@@ -23,7 +23,7 @@ export function ChoiceList<Value extends string>({ label, choices, value, onChan
   const labelId = useId();
   return (
     <FormControl fullWidth>
-      <FormLabel id={labelId} sx={{ mb: 1, color: "text.primary", typography: "h6", "&.Mui-focused": { color: "text.primary" } }}>
+      <FormLabel id={labelId} sx={{ pt: 1, mb: 1.5, color: "text.primary", typography: "h6", "&.Mui-focused": { color: "text.primary" } }}>
         {label}
       </FormLabel>
       <MuiCard>
@@ -37,7 +37,7 @@ export function ChoiceList<Value extends string>({ label, choices, value, onChan
               label={
                 <Stack component="span" direction="row" useFlexGap spacing={1} sx={{ flex: 1, justifyContent: "space-between" }}>
                   <Box component="span" sx={{ minWidth: 0 }}>
-                    <Typography component="span" sx={{ display: "block" }}>
+                    <Typography component="span" sx={{ display: "block", fontWeight: 500 }}>
                       {choice.title}
                     </Typography>
                     <Typography component="span" variant="body2" color="textSecondary" sx={{ display: "block" }}>

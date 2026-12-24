@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
+import { Hanken_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
 import { KitProvider } from "@/components/ui/kit-provider";
 
-const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"], display: "swap", variable: "--font-roboto" });
+const hanken = Hanken_Grotesk({ subsets: ["latin"], display: "swap", variable: "--font-hanken" });
 
 export const metadata: Metadata = {
   title: "Tidewater Transit",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-GB" className={roboto.variable}>
+    <html lang="en-GB" className={hanken.variable}>
       <body>
         <KitProvider>{children}</KitProvider>
       </body>

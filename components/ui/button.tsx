@@ -5,18 +5,25 @@ import { Icon, type IconName } from "./icon";
 type ButtonProps = {
   children: ReactNode;
   onClick: () => void;
-  /** `primary` and `secondary` fill the width. `text` sits beside a heading. */
-  kind?: "primary" | "secondary" | "text";
-  /** Use when the visible text needs more context. Must start with the visible text. */
-  label?: string;
+  /** `primary` and `secondary` fill the width. `link` lines up with the text above it. */
+  kind?: "primary" | "secondary" | "text" | "link";
   icon?: IconName;
+  /** Adds an arrow, for buttons that open another screen. */
+  forward?: boolean;
 };
 
-const variants = { primary: "contained", secondary: "outlined", text: "text" } as const;
+const variants = { primary: "contained", secondary: "outlined", text: "text", link: "text" } as const;
 
-export function Button({ children, onClick, kind = "primary", label, icon }: ButtonProps) {
+export function Button({ children, onClick, kind = "primary", icon, forward = false }: ButtonProps) {
   return (
-    <MuiButton variant={variants[kind]} fullWidth={kind !== "text"} onClick={onClick} aria-label={label} startIcon={icon && <Icon name={icon} />}>
+    <MuiButton
+      variant={variants[kind]}
+      fullWidth={kind === "primary" || kind === "secondary"}
+      onClick={onClick}
+      startIcon={icon && <Icon name={icon} />}
+      endIcon={forward && <Icon name="forward" />}
+      sx={kind === "link" ? { alignSelf: "flex-start", ml: -1 } : undefined}
+    >
       {children}
     </MuiButton>
   );

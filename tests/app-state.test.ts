@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentScreen, findSavedTrip, initialState, reducer, type Action } from "@/lib/app-state";
 import { findJourneys } from "@/lib/find-journeys";
-import { NOW } from "@/lib/time";
+import { formatTime, NOW } from "@/lib/time";
 
 const run = (...actions: Action[]) => actions.reduce(reducer, initialState);
 const openStatus: Action = { type: "open", screen: { name: "networkStatus" } };
@@ -33,7 +33,7 @@ describe("moving between screens", () => {
   });
 
   it("puts everything back on reset", () => {
-    const state = run(openStatus, { type: "setNotifications", setting: "off" }, { type: "removeTrip", from: "Northquay", to: "Harbour Central" }, { type: "reset" });
+    const state = run({ type: "selectHomeTab", tab: "info" }, openStatus, { type: "setNotifications", setting: "off" }, { type: "removeTrip", from: "Northquay", to: "Harbour Central" }, { type: "reset" });
     expect({ ...state, move: null }).toEqual({ ...initialState, move: null });
   });
 
@@ -42,11 +42,43 @@ describe("moving between screens", () => {
   });
 });
 
-describe("recently planned", () => {
+describe("Home tabs", () => {
+  it("starts on Saved trips", () => {
+    expect(initialState.homeTab).toBe("saved");
+  });
+
+  it("remembers the last one opened after leaving Home and tapping Home again", () => {
+    const state = run({ type: "selectHomeTab", tab: "info" }, { type: "selectTab", tab: "plan" }, { type: "selectTab", tab: "home" }, { type: "selectTab", tab: "home" });
+    expect(state.homeTab).toBe("info");
+  });
+
+  it("isn't a move, so focus stays on the tab", () => {
+    expect(run({ type: "selectHomeTab", tab: "recent" }).move).toEqual(initialState.move);
+  });
+});
+
+describe("sample trips", () => {
+  const departures = (from: string, to: string) => findJourneys(from, to, NOW).slice(0, 3).map(({ departs }) => formatTime(departs));
+
+  it("has Home to work, then Gym", () => {
+    expect(initialState.savedTrips.map(({ name, from, to }) => [name, from, to])).toEqual([
+      ["Home to work", "Northquay", "Harbour Central"],
+      ["Gym", "Harbour Central", "University"],
+    ]);
+    expect(departures("Harbour Central", "University")).toEqual(["07:53", "08:13", "08:33"]);
+  });
+
+  it("has one recent trip, Riverside to Millbrook", () => {
+    expect(initialState.recentTrips).toEqual([{ from: "Riverside", to: "Millbrook" }]);
+    expect(departures("Riverside", "Millbrook")).toEqual(["07:49", "08:09", "08:29"]);
+  });
+});
+
+describe("recent trips", () => {
   it("adds a trip when its details open, newest first, with no repeats and three at most", () => {
     const trips = (...actions: Action[]) => run(...actions).recentTrips.map((trip) => trip.to);
-    expect(trips(openDetails("Northquay", "Eastgate"))).toEqual(["Eastgate", "University"]);
-    expect(trips(openDetails("Northquay", "Eastgate"), openDetails("Northquay", "Eastgate"))).toEqual(["Eastgate", "University"]);
+    expect(trips(openDetails("Northquay", "Eastgate"))).toEqual(["Eastgate", "Millbrook"]);
+    expect(trips(openDetails("Northquay", "Eastgate"), openDetails("Northquay", "Eastgate"))).toEqual(["Eastgate", "Millbrook"]);
     expect(trips(openDetails("Northquay", "Eastgate"), openDetails("Northquay", "Riverside"), openDetails("Northquay", "Saltmarsh"))).toEqual(["Saltmarsh", "Riverside", "Eastgate"]);
   });
 });
@@ -62,7 +94,7 @@ describe("saved trips", () => {
 
   it("restores a removed trip to the same place, with the same name", () => {
     const removed = run({ type: "removeTrip", from: "Northquay", to: "Harbour Central" });
-    expect(removed.savedTrips.map(({ name }) => name)).toEqual(["School run"]);
+    expect(removed.savedTrips.map(({ name }) => name)).toEqual(["Gym"]);
     expect(reducer(removed, { type: "undoRemove" }).savedTrips).toEqual(initialState.savedTrips);
   });
 

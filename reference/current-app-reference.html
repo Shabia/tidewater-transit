@@ -37,6 +37,7 @@ h2.h{font-size:16px;line-height:24px;font-weight:500;margin:22px 0 4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg{display:flex;border:1px solid var(--o);border-radius:22px;overflow:hidden;margin-top:12px}.seg button{flex:1;min-height:44px;border:0;background:none;font-size:14px;font-weight:500}.seg button+button{border-left:1px solid var(--o)}.seg [aria-pressed=true]{background:var(--pc);color:var(--onpc)}
 .ch{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:500;padding:2px 10px 2px 6px;border-radius:8px;background:var(--ch);margin:8px 6px 0 0}.ch svg{width:16px;height:16px}
+.tabs{display:flex;margin:18px -16px 6px;border-bottom:1px solid var(--ov)}.tabs button{flex:1;min-height:48px;border:0;background:none;font-size:14px;font-weight:500;color:var(--v);border-bottom:3px solid transparent}.tabs [aria-selected=true]{color:var(--p);border-bottom-color:var(--p)}.tabs :focus-visible{outline-offset:-3px}
 .lk{border:0;background:none;color:var(--p);font-weight:500;min-height:48px;padding:0 12px}.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qk button{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:0 14px 0 10px;border:1px solid var(--o);border-radius:8px;background:none;font-weight:500;font-size:14px;text-align:left}.qk svg{width:18px;height:18px;color:var(--p)}
 .big{font-size:22px;line-height:28px}.err{color:var(--err);font-size:14px;margin-top:10px}
 .leg{border-left:4px solid var(--p);margin:14px 0 14px 6px;padding:0 0 0 18px}.leg p+p{margin-top:12px}
@@ -58,11 +59,11 @@ h2.h{font-size:16px;line-height:24px;font-weight:500;margin:22px 0 4px}
 <h2>The app as it is today</h2>
 <p>It's 07:40 on a weekday. Tap around the phone. It has no disruption feature.</p>
 <h3>See the problem</h3>
-<ul><li>On Home, the Home to work trip looks normal.</li><li>Open Network status and find Coast Line in the full list. It's delayed.</li><li>Nothing told you, and nothing offers another way to travel.</li></ul>
+<ul><li>On Home, the Home to work trip looks normal.</li><li>Open Travel info, then Network status, and find Coast Line in the full list. It's delayed.</li><li>Nothing told you, and nothing offers another way to travel.</li></ul>
 <h3>From the brief and research</h3>
 <ul><li>Home, Plan, Tickets and Account tabs</li><li>Planning a journey, buying tickets and saving favourite trips</li><li>Recently planned trips</li><li>A status page that lists the whole network</li><li>Notifications set to push, in app only or off, with offers mixed in</li><li>Monthly passes, and refunds handled outside the app</li></ul>
 <h3>Assumed, so check before relying on it</h3>
-<ul><li>The layout and look of every screen, built on Material 3</li><li>All stops, lines, times, prices and names</li><li>Which lines each ticket covers</li><li>Where saved trips appear: Home, Plan and Account</li><li>That the network status page sits inside the app</li><li>Personal details, payment card and help screens</li></ul>
+<ul><li>The layout and look of every screen, built on Material 3</li><li>All stops, lines, times, prices and names</li><li>Which lines each ticket covers</li><li>The order of Home: plan a journey, then saved trips, recent trips and travel info as tabs</li><li>Where saved trips appear: Home, Plan and Account</li><li>That the network status page sits inside the app</li><li>Personal details, payment card and help screens</li></ul>
 <button type="button" id="reset">Reset the mock-up</button>
 </aside></div>
 <script>{
@@ -77,18 +78,21 @@ const find=(f,t,T)=>{const out=[],has=(l,s)=>l[2].includes(s);
   for(const a of L)if(has(a,f)){if(has(a,t)){run(x=>[leg(a,f,t,x)]);continue}
     for(const b of L)if(b!==a&&has(b,t))for(const m of a[2])if(m!==f&&m!==t&&has(b,m)&&!has(b,f))run(x=>{const p=leg(a,f,m,x);return p&&[p,leg(b,m,t,p.e+4)]})}
   return out.filter((j,i)=>!out.some((k,n)=>n!==i&&k.d>=j.d&&k.e<=j.e&&(k.d>j.d||k.e<j.e||n<i))).sort((a,b)=>a.d-b.d).slice(0,6)};
-const START=()=>({tab:"home",st:{home:[["home"]],plan:[["plan"]],tickets:[["tickets"]],account:[["account"]]},saved:[{id:1,n:"Home to work",f:"Northquay",t:"Harbour Central"},{id:2,n:"School run",f:"Northquay",t:"Fenwick Park"}],recent:[{f:"Harbour Central",t:"University"}],tix:[{id:1,k:"Monthly pass",r:"Coast Line",v:"Valid on Coast Line",x:"Renews in 12 days",on:true}],nt:"push",form:{f:"Northquay",t:"Harbour Central",day:"Today",time:"07:40"},buy:{f:"Northquay",t:"Harbour Central",k:0},id:10});
-let S,undo=null,timer;const KEY="tidewater-current-1",keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const START=()=>({tab:"home",st:{home:[["home"]],plan:[["plan"]],tickets:[["tickets"]],account:[["account"]]},saved:[{id:1,n:"Home to work",f:"Northquay",t:"Harbour Central"},{id:2,n:"Gym",f:"Harbour Central",t:"University"}],recent:[{f:"Riverside",t:"Millbrook"}],tix:[{id:1,k:"Monthly pass",r:"Coast Line",v:"Valid on Coast Line",x:"Renews in 12 days",on:true}],nt:"push",ht:"saved",form:{f:"Northquay",t:"Harbour Central",day:"Today",time:"07:40"},buy:{f:"Northquay",t:"Harbour Central",k:0},id:10});
+let S,undo=null,timer;const KEY="tidewater-current-2",keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const li=(i,t,m,a,x="")=>`<button class="li row" data-a="${a}" ${x}>${ic(i)}<span><span class="b">${t}</span>${m?`<span class="m">${m}</span>`:""}</span>${ic("go")}</button>`;
 const opts=v=>STOPS.map(s=>`<option${s===v?" selected":""}>${s}</option>`).join(""),chips=j=>j.legs.map(l=>`<span class="ch">${ic(kind(l.l))}${l.l}</span>`).join("");
 const jc=(j,x)=>`<button class="card" data-a="detail" data-i="${x}"><span class="row"><span class="big gr">${hm(j.d)} to ${hm(j.e)}</span><span class="m">${j.e-j.d} min</span></span>${chips(j)}<span class="m" style="margin-top:8px">${j.legs.length>1?"1 change at "+j.legs[0].b:"Direct"}</span></button>`;
 const isS=(f,t)=>S.saved.find(s=>s.f===f&&s.t===t),TK=j=>{const n=j.legs.map(l=>l.l),a=n.join(" and "),p=2.4+.2*j.legs.reduce((q,l)=>q+l.n,0);return[["Single",p,"Valid for one journey on "+a],["Day ticket",7.2,"Valid all day on "+a],["Monthly pass",84*n.length,"Valid for one month on "+a]]};
 let list=[];
 const V={
-home:()=>["Good morning, Sam",`<div class="row" style="margin-top:12px"><h2 class="h gr" style="margin:0">Saved trips</h2>${S.saved.length?`<button class="lk" data-a="push" data-v="saved">Edit</button>`:""}</div>${S.saved.map(s=>{const j=find(s.f,s.t,NOW).slice(0,3);return`<button class="card" data-a="trip" data-f="${s.f}" data-t="${s.t}"><span class="b">${esc(s.n)}</span><span class="m">${s.f} to ${s.t}</span><span class="m" style="margin-top:10px">Next departures</span><span class="big">${j.map(x=>hm(x.d)).join(" &nbsp; ")}</span></button>`}).join("")||`<p class="m">No saved trips yet. Plan a journey, then tap the star to save it.</p>`}
-<button class="btn t" data-a="tab" data-t="plan">Plan a journey</button>
-${S.recent.length?`<h2 class="h">Recently planned</h2>${S.recent.map(r=>li("plan",r.f+" to "+r.t,"","trip",`data-f="${r.f}" data-t="${r.t}"`)).join("")}`:""}
-<h2 class="h">Travel information</h2>${li("info","Network status","All lines and routes","push","data-v=status")}`],
+home:()=>["Good morning, Sam",`<button class="btn" style="margin-top:4px" data-a="tab" data-t="plan">Plan a journey</button>
+<div class="tabs" role="tablist" aria-label="Your trips">${[["saved","Saved trips"],["recent","Recent trips"],["info","Travel info"]].map(t=>`<button role="tab" id="ht-${t[0]}" aria-controls="hp" aria-selected="${S.ht===t[0]}" tabindex="${S.ht===t[0]?0:-1}" data-a="ht" data-k="${t[0]}">${t[1]}</button>`).join("")}</div>
+<div id="hp" role="tabpanel" aria-labelledby="ht-${S.ht}">${{
+saved:()=>S.saved.map(s=>{const j=find(s.f,s.t,NOW).slice(0,3);return`<button class="card" data-a="trip" data-f="${s.f}" data-t="${s.t}"><span class="b">${esc(s.n)}</span><span class="m">${s.f} to ${s.t}</span><span class="m" style="margin-top:10px">Next departures</span><span class="big">${j.map(x=>hm(x.d)).join(" &nbsp; ")}</span></button>`}).join("")+(S.saved.length?`<button class="lk" style="margin:6px 0 0 -12px" data-a="push" data-v="saved">Edit saved trips</button>`:`<p class="m" style="margin-top:16px">No saved trips yet. Plan a journey, then tap the star to save it.</p>`),
+recent:()=>S.recent.map(r=>li("plan",r.f+" to "+r.t,"","trip",`data-f="${r.f}" data-t="${r.t}"`)).join("")||`<p class="m" style="margin-top:16px">Trips you look at will show here.</p>`,
+info:()=>li("info","Network status","All lines and routes","push","data-v=status")+li("card","Tickets and prices","Buy a ticket","push","data-v=buy")
+}[S.ht]()}</div>`],
 plan:()=>["Plan a journey",`${S.saved.length?`<h2 class="h" style="margin-top:4px">Saved trips</h2><div class="qk">${S.saved.map(s=>`<button data-a="trip" data-f="${s.f}" data-t="${s.t}">${ic("star")}<span>${esc(s.n)}</span></button>`).join("")}</div><h2 class="h">New journey</h2>`:""}<label class="f">From<select id="pf">${opts(S.form.f)}</select></label><label class="f">To<select id="pt">${opts(S.form.t)}</select></label>
 <button class="btn o" data-a="swap">Swap from and to</button><div class="two"><label class="f">Day<select id="pd">${["Today","Tomorrow"].map(d=>`<option${d===S.form.day?" selected":""}>${d}</option>`).join("")}</select></label><label class="f">Leave after<input type="time" id="ph" value="${S.form.time}"></label></div><p class="err" id="perr" role="alert"></p><button class="btn" data-a="search">Find journeys</button>`],
 results:q=>{const[h,m]=q.time.split(":").map(Number);let T=h*60+m;if(q.day==="Today")T=Math.max(T,NOW);list=find(q.f,q.t,T);const s=isS(q.f,q.t);
@@ -121,15 +125,17 @@ swap:()=>{const f=S.form;[f.f,f.t]=[f.t,f.f];draw()},
 search:()=>{const f=S.form;if(f.f===f.t){$("perr").textContent="Choose two different stops.";return}if(!f.time){$("perr").textContent="Choose a time.";return}push("results",{...f})},
 detail:d=>{const j=list[d.i];S.recent=[{f:j.f,t:j.t},...S.recent.filter(r=>r.f!==j.f||r.t!==j.t)].slice(0,3);push("detail",j)},
 star:d=>{const s=isS(d.f,d.t),old=S.saved.slice();if(s)S.saved=S.saved.filter(x=>x!==s);else S.saved.push({id:++S.id,n:d.f+" to "+d.t,f:d.f,t:d.t});draw();snack(s?"Saved trip removed":"Trip saved",()=>{S.saved=old;draw()})},
+ht:d=>{S.ht=d.k;draw();$("ht-"+d.k).focus()},
 undo:()=>{const u=undo;$("snack").innerHTML="";undo=null;if(u)u()},
 buyj:()=>{const j=top()[1];S.buy={f:j.f,t:j.t,k:0};push("buy")},
 pay:()=>{const b=S.buy,k=TK(find(b.f,b.t,NOW)[0])[b.k],id=++S.id;S.tix.unshift({id,k:k[0],r:b.f+" to "+b.t,v:k[2],x:["One journey today","Until the end of today","Renews in one month"][b.k],on:b.k===2});S.tab="tickets";S.st.tickets=[["tickets"],["ticket",id]];S.st.plan=[["plan"]];S.st.home=[["home"]];draw(1);snack("Ticket bought")},
 act:d=>{S.tix.find(t=>t.id==d.i).on=true;draw();snack("Ticket activated")}
 };
 document.querySelector(".phone").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset)});
+$("scr").addEventListener("keydown",e=>{if(e.target.getAttribute("role")!=="tab"||!/^Arrow(Left|Right)$/.test(e.key))return;const k=["saved","recent","info"];A.ht({k:k[(k.indexOf(S.ht)+(e.key==="ArrowRight"?1:2))%3]})});
 $("scr").addEventListener("change",e=>{const t=e.target,m={pf:"f",pt:"t",pd:"day",ph:"time"}[t.id];if(m)S.form[m]=t.value;else if(t.id==="bf"||t.id==="bt"){S.buy[t.id==="bf"?"f":"t"]=t.value;draw();$(t.id).focus()}else if(t.name==="k")S.buy.k=+t.value;else if(t.name==="nt"){S.nt=t.value;snack("Notification setting saved")}else if(t.dataset.id){const s=S.saved.find(x=>x.id==t.dataset.id);s.n=t.value.trim()||s.f+" to "+s.t;t.value=s.n;snack("Name saved")}keep()});
 $("reset").addEventListener("click",()=>{S=START();draw(1);snack("Mock-up reset")});
-const start=d=>{S=d&&d.st?d:null;if(!S)try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.st)S=START();draw()};
+const start=d=>{S=d&&d.st?d:null;if(!S)try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.st)S=START();S.ht=S.ht||"saved";draw()};
 S=START();const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);
 if(hot&&hot.ready){draw();hot.ready(start)}else start(hot&&hot.data);
 }</script></body></html>

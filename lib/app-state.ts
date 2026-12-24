@@ -12,8 +12,13 @@ import { chosenOption, type Purchase } from "./tickets";
 export const tabIds = ["home", "plan", "tickets", "account"] as const;
 export type TabId = (typeof tabIds)[number];
 
+/** The tabs on Home itself. */
+export const homeTabIds = ["saved", "recent", "info"] as const;
+export type HomeTabId = (typeof homeTabIds)[number];
+
 export type Day = "Today" | "Tomorrow";
-export type NotificationSetting = "push" | "inApp" | "off";
+export const notificationSettings = ["push", "inApp", "off"] as const;
+export type NotificationSetting = (typeof notificationSettings)[number];
 
 /** `time` is what the time field holds: "07:40", or empty when none is chosen. */
 export type PlanForm = { from: string; to: string; day: Day; time: string };
@@ -48,6 +53,7 @@ export type AppState = {
   tab: TabId;
   /** The screens open in each tab, first level first. Never empty. */
   stacks: Record<TabId, Screen[]>;
+  homeTab: HomeTabId;
   savedTrips: SavedTrip[];
   recentTrips: RecentTrip[];
   tickets: Ticket[];
@@ -63,6 +69,7 @@ export type Action =
   | { type: "reset" }
   /** `fresh` opens the tab's first screen instead of where the person left off. */
   | { type: "selectTab"; tab: TabId; fresh?: boolean }
+  | { type: "selectHomeTab"; tab: HomeTabId }
   | { type: "open"; screen: Screen }
   | { type: "back" }
   | { type: "editPlan"; changes: Partial<PlanForm> }
@@ -85,6 +92,7 @@ export const initialState: AppState = {
     tickets: [{ name: "tickets" }],
     account: [{ name: "account" }],
   },
+  homeTab: "saved",
   savedTrips,
   recentTrips,
   tickets,
@@ -128,6 +136,9 @@ export function reducer(state: AppState, action: Action): AppState {
       const stacks = toFirst ? setStack(state, action.tab, [{ name: action.tab }]) : state.stacks;
       return moveTo({ ...state, tab: action.tab, stacks }, toFirst ? "top" : "remembered");
     }
+
+    case "selectHomeTab":
+      return { ...state, homeTab: action.tab };
 
     case "open": {
       const { screen } = action;
@@ -233,25 +244,5 @@ export function reducer(state: AppState, action: Action): AppState {
 
     case "closeNotice":
       return { ...state, notice: null };
-  }
-}
-
-// Change the number when the shape of AppState changes, so old saved copies are ignored.
-const STORAGE_KEY = "tidewater-current-app-2";
-
-export function loadState(): AppState | null {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return saved ? (JSON.parse(saved) as AppState) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveState(state: AppState) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Storage can be blocked or full. The app still works, it just won't remember.
   }
 }

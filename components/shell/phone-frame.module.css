@@ -3,7 +3,8 @@
   flex-direction: column;
   height: 100dvh;
   overflow: hidden;
-  background: var(--color-background);
+  color: var(--color-text);
+  background: var(--color-surface);
 }
 
 .statusBar,
@@ -29,7 +30,8 @@
     width: 390px;
     height: 800px;
     border: 10px solid var(--color-frame);
-    border-radius: 48px;
+    border-radius: 52px;
+    box-shadow: 0 40px 80px -32px rgb(6 27 49 / 0.35);
   }
 
   .statusBar {
@@ -39,8 +41,10 @@
     padding: var(--space) calc(var(--space) * 3) calc(var(--space) / 2);
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--color-on-primary);
-    background: var(--color-primary-dark);
+    line-height: 20px;
+    /* Home's ribbon runs behind it. */
+    position: relative;
+    z-index: 1;
   }
 
   .controls {

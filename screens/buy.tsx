@@ -40,7 +40,7 @@ export function Buy({ screen, dispatch }: ScreenProps<"buy">) {
             value={type}
             onChange={(value) => dispatch({ type: "editPurchase", changes: { type: value } })}
           />
-          <Button onClick={() => dispatch({ type: "open", screen: { name: "pay", from, to, type, journey } })}>Continue</Button>
+          <Button forward onClick={() => dispatch({ type: "open", screen: { name: "pay", from, to, type, journey } })}>Continue</Button>
         </>
       )}
     </ScreenBody>

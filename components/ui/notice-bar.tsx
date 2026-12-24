@@ -25,7 +25,8 @@ export function NoticeBar({ text, onUndo, onClose }: NoticeBarProps) {
         </>
       }
       square
-      sx={{ flexShrink: 0 }}
+      // On narrow screens the kit lets it grow, which would fill half the phone.
+      sx={{ flexGrow: 0, flexShrink: 0 }}
     />
   );
 }

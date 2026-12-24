@@ -12,7 +12,7 @@ export function Ticket({ screen, state, dispatch }: ScreenProps<"ticket">) {
   if (!ticket) return null;
   return (
     <ScreenBody>
-      <Card>
+      <Card ribbon>
         {ticket.active ? (
           <SampleCode seed={ticket.id} />
         ) : (

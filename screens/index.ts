@@ -22,10 +22,12 @@ type Entry<Name extends ScreenName> = {
   Body: ComponentType<ScreenProps<Name>>;
   /** Nothing in it to tab to, so the screen itself takes focus. Otherwise a keyboard can't scroll it. */
   readOnly?: boolean;
+  /** Has the tall header. */
+  hero?: boolean;
 };
 
 const screens: { [Name in ScreenName]: Entry<Name> } = {
-  home: { title: `Good morning, ${person.firstName}`, Body: Home },
+  home: { title: `Good morning, ${person.firstName}`, Body: Home, hero: true },
   plan: { title: "Plan a journey", Body: Plan },
   results: { title: "Journeys", Body: Results },
   details: { title: "Journey details", Body: Details },
@@ -44,6 +46,6 @@ const screens: { [Name in ScreenName]: Entry<Name> } = {
 
 /** The title, body and settings for whichever screen is open. */
 export function lookUpScreen<Name extends ScreenName>(screen: ScreenOf<Name>, state: AppState) {
-  const { title, Body, readOnly = false } = screens[screen.name] as unknown as Entry<Name>;
-  return { title: typeof title === "function" ? title(screen, state) : title, Body, readOnly };
+  const { title, Body, readOnly = false, hero = false } = screens[screen.name] as unknown as Entry<Name>;
+  return { title: typeof title === "function" ? title(screen, state) : title, Body, readOnly, hero };
 }

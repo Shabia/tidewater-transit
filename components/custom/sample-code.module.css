@@ -5,6 +5,7 @@
 
 .code {
   display: block;
+  fill: var(--color-text);
   width: 180px;
   max-width: 100%;
   margin: 0 auto calc(var(--space) * 2);

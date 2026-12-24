@@ -13,14 +13,15 @@ const globalStyles = (
     styles={{
       ":root": {
         "--color-primary": tokens.color.primary,
-        "--color-primary-dark": tokens.color.primaryDark,
-        "--color-on-primary": tokens.color.onPrimary,
+        "--color-text": tokens.color.text,
+        "--color-surface": tokens.color.surface,
+        "--color-hairline": tokens.color.hairline,
         "--color-background": tokens.color.background,
         "--color-page": tokens.color.page,
         "--color-frame": tokens.color.frame,
         "--space": `${tokens.spacing}px`,
       },
-      ":focus-visible": { outline: `3px solid ${tokens.color.primary}`, outlineOffset: 2 },
+      ":focus-visible": { outline: `3px solid ${tokens.color.focus}`, outlineOffset: 2 },
       "@media (prefers-reduced-motion: reduce)": {
         "*, *::before, *::after": { animation: "none !important", transition: "none !important" },
       },
