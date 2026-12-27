@@ -48,6 +48,12 @@
   border-radius: 6px;
 }
 
+.appIcon {
+  width: 62px;
+  height: 62px;
+  border-radius: 14px;
+}
+
 .contrast {
   width: 100%;
   max-width: 40rem;

@@ -93,6 +93,52 @@ describe("the end time changes", () => {
   });
 });
 
+describe("what was read out", () => {
+  const reducer = makePrototypeReducer(hasScreen);
+  const sayAfter = (...actions: ProposedAction[]) =>
+    actions.reduce<Prototype>((state, action) => reducer(state, { type: "app", action }), initialPrototype).apps.proposed.say;
+  const one = { type: "setSituation", situation: "one" } as const;
+
+  it("goes when they do something else, so a screen reader can't find it once it's untrue", () => {
+    expect(sayAfter(one)?.text).toContain("40 min late");
+    expect(sayAfter(one, off)).toBeNull();
+    expect(sayAfter(one, { type: "removeTrip", from: "Northquay", to: "Harbour Central" })).toBeNull();
+    expect(sayAfter(change, { type: "selectTab", tab: "account" })).toBeNull();
+  });
+
+  it("stays if nothing changed", () => {
+    expect(sayAfter(change, change)?.text).toContain("70 min late");
+  });
+});
+
+describe("the end time changes while they're paying to switch", () => {
+  const paying = [open, pick("bus7"), switchNow] as const;
+
+  it("goes back to the trip's page if the journey they picked has changed", () => {
+    const before = run(...paying);
+    const after = runFrom(before, change);
+    expect(currentScreen(after)).toMatchObject({ name: "disruption", tripId: "homeToWork", picked: "bus7" });
+    expect(formatTime(pickedJourney(after)?.departs ?? 0)).toBe("08:00");
+    expect(after.stacks.tickets).toEqual([{ name: "tickets" }]);
+    expect(after.move.count).toBe(before.move.count + 1);
+    expect(runFrom(after, { type: "payAndSwitch" }).tickets).toEqual(before.tickets);
+    expect(said(...paying, change)).toBe("Home to work: 70 min late. Signal failure. Now ends around 09:00");
+  });
+
+  it("closes the page if they've gone to another tab, without moving them", () => {
+    const before = run(...paying, { type: "selectTab", tab: "account" });
+    const after = runFrom(before, change);
+    expect(after.stacks.tickets).toEqual([{ name: "tickets" }]);
+    expect(currentScreen(after)).toEqual(currentScreen(before));
+    expect(after.move).toEqual(before.move);
+  });
+
+  it("lets them pay for the new time", () => {
+    const state = run(...paying, change, switchNow, { type: "payAndSwitch" });
+    expect(formatTime(trip(state).switched?.departs ?? 0)).toBe("08:00");
+  });
+});
+
 describe("it's over and they stayed", () => {
   it("takes away every alert", () => {
     const state = run(change, end);

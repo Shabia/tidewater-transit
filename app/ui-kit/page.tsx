@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { JourneyParts } from "@/components/custom/journey-parts";
 import { SampleCode } from "@/components/custom/sample-code";
+import { AppIcon } from "@/components/shell/app-icon";
+import { LockScreen } from "@/components/shell/lock-screen";
+import { PhoneHome } from "@/components/shell/phone-home";
 import { Button } from "@/components/ui/button";
 import { ChoiceList } from "@/components/ui/choice-list";
 import { LineChips, ShortcutChips } from "@/components/ui/chips";
@@ -29,6 +32,7 @@ import { TickList } from "@/components/ui/tick-list";
 import { Toggle } from "@/components/ui/toggle";
 import { stops } from "@/data/network";
 import { findJourneys } from "@/lib/find-journeys";
+import { initialProposed, proposedReducer } from "@/lib/proposed-state";
 import { NOW } from "@/lib/time";
 import { checkContrast } from "@/theme/contrast";
 import { tokens } from "@/theme/tokens";
@@ -105,6 +109,10 @@ const exampleJourneys = [
     ticket: { valid: false, words: "New ticket £2.80" },
   },
 ] as const;
+
+/** Two trips are disrupted, so the alerts are grouped. */
+const twoAlerts = proposedReducer(initialProposed, { type: "setSituation", situation: "two" });
+const twoOnAndroid = proposedReducer(twoAlerts, { type: "setLockStyle", style: "android" });
 
 const nothing = () => {};
 
@@ -433,6 +441,28 @@ export default function UiKit() {
               Show all 3
             </Button>
           </Beside>
+        </Section>
+
+        <Section title="Lock screen, iPhone">
+          <div className={styles.sample}>
+            <LockScreen example state={twoAlerts} onOpen={nothing} />
+          </div>
+        </Section>
+
+        <Section title="Lock screen, Android">
+          <div className={styles.sample}>
+            <LockScreen example state={twoOnAndroid} onOpen={nothing} />
+          </div>
+        </Section>
+
+        <Section title="Phone home screen">
+          <div className={styles.sample}>
+            <PhoneHome example state={initialProposed} onOpen={nothing} />
+          </div>
+        </Section>
+
+        <Section title="App icon">
+          <AppIcon className={styles.appIcon} />
         </Section>
 
         <Section title="Confirmation">

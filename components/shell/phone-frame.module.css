@@ -19,11 +19,14 @@
 }
 
 /* Big enough for the frame with the controls beside it. A phone on its side is wide but too short, so it stays full screen. */
-@media (min-width: 768px) and (min-height: 500px) {
+@media (min-width: 720px) and (min-height: 500px) {
   .page {
-    /* The phone is in the middle, with the controls in the space on its left. In a narrow window it moves over to fit them. */
+    /*
+     * The phone is in the middle, with the controls in the space on its left. In a narrow window it moves over to fit them,
+     * and in a very narrow one they get what the phone (410px) and the gaps beside it leave.
+     */
     display: grid;
-    grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(min(304px, 100% - 410px - var(--space) * 4), 1fr) auto minmax(0, 1fr);
     column-gap: calc(var(--space) * 2);
     align-items: center;
     height: auto;

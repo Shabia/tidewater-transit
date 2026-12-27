@@ -45,7 +45,7 @@ Good to know when testing:
 - Only three sample trips can be disrupted: Home to work, Gym, and Riverside to Millbrook. Trips someone saves themselves always run on time.
 - In Plan, the shortcut for a disrupted trip opens its disruption page. Search results don't show the disruption, so they still list the normal times.
 - In Notifications, All disruptions covers the same trips as Saved journeys and Recent journeys together.
-- If the disruption ends while someone is on Check and pay, the page closes, so they don't buy a ticket they don't need.
+- If the disruption ends while someone is on Check and pay, the page closes, so they don't buy a ticket they don't need. It also closes if the end time changes and the journey they picked now leaves at a different time.
 
 ## Not in the prototype
 
@@ -63,7 +63,7 @@ These need designing, and aren't drawn here:
 Three of the eight choices in Account, Travel needs change something:
 
 - **Only show step free journeys** hides the others, in Plan's results and on the disruption page. The sample data says which lines are step free
-- **Put my usual line first** and **Fewer changes** change the order. Journeys a ticket covers still come first on the disruption page. In the sample data, these two only make a difference in some of Plan's results
+- **Put my usual line first** and **Fewer changes** change the order. Journeys a ticket covers still come first on the disruption page. In the sample data, these two make a difference in some of Plan's results. My usual line also changes the disruption page once someone has bought a Bus 7 ticket and switched back
 
 The other five only save the choice. They're ideas that need data we don't have:
 

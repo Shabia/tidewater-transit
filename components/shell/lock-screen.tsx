@@ -128,19 +128,27 @@ function AndroidCard({ alerts, onOpen }: AlertsProps) {
 
 const groups: Record<LockStyle, typeof IphoneStack> = { iphone: IphoneStack, android: AndroidCard };
 
+type LockScreenProps = {
+  state: ProposedState;
+  onOpen: (tripId: string) => void;
+  /** Shown as an example on a page that has its own title. */
+  example?: boolean;
+};
+
 /** The phone's lock screen, at the time the newest alert arrived. */
-export function LockScreen({ state, onOpen }: { state: ProposedState; onOpen: (tripId: string) => void }) {
+export function LockScreen({ state, onOpen, example }: LockScreenProps) {
   const alerts = lockScreenAlerts(state);
   const clock = phoneClock(state);
   const Alerts = alerts.length > 1 ? groups[state.demo.lockStyle] : SeparateAlerts;
+  const Screen = example ? "div" : "main";
   return (
-    <main className={styles.screen}>
-      <h1 className={styles.visuallyHidden}>Lock screen</h1>
+    <Screen className={styles.screen}>
+      {!example && <h1 className={styles.visuallyHidden}>Lock screen</h1>}
       <p className={styles.date}>{DATE}</p>
       <p className={styles.time}>{formatTime(clock)}</p>
       <div className={styles.alerts}>
         <Alerts key={state.demo.lockStyle} alerts={alerts} clock={clock} onOpen={onOpen} />
       </div>
-    </main>
+    </Screen>
   );
 }

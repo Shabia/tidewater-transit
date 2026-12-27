@@ -18,6 +18,7 @@ import type { Switch } from "./disruptions";
 import { findOffer, findTrip, pickedJourney } from "./my-trips";
 import { initialSettings, type NeedId, type NotificationField, type Panel, type Settings, type WayToTell } from "./settings";
 import { singleFor } from "./tickets";
+import { formatTime } from "./time";
 
 /** The app's own state, plus what only the proposed update has. */
 export type ProposedState = AppState & {
@@ -166,7 +167,15 @@ function goBack(state: ProposedState): ProposedState | null {
   }
 }
 
-/** Nobody should buy a ticket to switch once their own train is running again. */
+/** Whether the journey they're about to pay for still leaves and arrives when it did. */
+function isSameOffer(before: ProposedState, after: ProposedState): boolean {
+  const page = before.stacks.tickets.find((screen) => screen.name === "checkAndPay");
+  if (page?.name !== "checkAndPay") return true;
+  const [old, now] = [before, after].map((state) => findOffer(state, page.tripId, page.journeyId)?.journey);
+  return old?.departs === now?.departs && old?.arrives === now?.arrives;
+}
+
+/** Nobody should buy a ticket to switch once their own train is running again, or for a journey that has changed. */
 function closeCheckAndPay(state: ProposedState): ProposedState {
   if (currentScreen(state).name === "checkAndPay") return goBack(state) ?? state;
   return { ...state, stacks: setStack(state, "tickets", state.stacks.tickets.filter(({ name }) => name !== "checkAndPay")) };
@@ -179,8 +188,10 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
   switch (action.type) {
     case "setSituation": {
       const { situation } = action;
+      const start = reducer(state, { type: "reset" });
       return {
-        ...reducer(state, { type: "reset" }),
+        ...start,
+        planForm: { ...start.planForm, time: formatTime(findSituation(situation).clock) },
         notifications: state.notifications,
         tickets: ticketsFor(situation),
         demo: { ...initialProposed.demo, situation },
@@ -191,8 +202,11 @@ export function proposedReducer(state: ProposedState, action: ProposedAction): P
       };
     }
 
-    case "changeEndTime":
-      return hasNextStep(demo) && demo.phase === "start" ? { ...state, demo: { ...demo, phase: "changed" } } : state;
+    case "changeEndTime": {
+      if (!hasNextStep(demo) || demo.phase !== "start") return state;
+      const changed: ProposedState = { ...state, demo: { ...demo, phase: "changed" } };
+      return isSameOffer(state, changed) ? changed : closeCheckAndPay(changed);
+    }
 
     case "endDisruption":
       return hasNextStep(demo) && demo.phase !== "ended" ? closeCheckAndPay({ ...state, demo: { ...demo, phase: "ended" } }) : state;

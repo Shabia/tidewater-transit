@@ -17,12 +17,20 @@ const OtherApp = ({ name }: { name: keyof typeof otherApps }) => (
   </li>
 );
 
+type PhoneHomeProps = {
+  state: ProposedState;
+  onOpen: () => void;
+  /** Shown as an example on a page that has its own title. */
+  example?: boolean;
+};
+
 /** The phone's home screen, with a number on the app's icon when their trips are disrupted. */
-export function PhoneHome({ state, onOpen }: { state: ProposedState; onOpen: () => void }) {
+export function PhoneHome({ state, onOpen, example }: PhoneHomeProps) {
   const count = badgeCount(state);
+  const Screen = example ? "div" : "main";
   return (
-    <main className={styles.screen}>
-      <h1 className={styles.visuallyHidden}>Phone home screen</h1>
+    <Screen className={styles.screen}>
+      {!example && <h1 className={styles.visuallyHidden}>Phone home screen</h1>}
       <ul className={styles.apps}>
         {before.map((name) => (
           <OtherApp key={name} name={name} />
@@ -42,6 +50,6 @@ export function PhoneHome({ state, onOpen }: { state: ProposedState; onOpen: () 
           <OtherApp key={name} name={name} />
         ))}
       </ul>
-    </main>
+    </Screen>
   );
 }

@@ -39,12 +39,13 @@
 }
 
 /* In the left corner, beside the phone. Matches the phone frame. */
-@media (min-width: 768px) and (min-height: 500px) {
+@media (min-width: 720px) and (min-height: 500px) {
   .controls {
     align-self: start;
     justify-self: start;
     /* The same in both versions, so the phone stays put when switching. */
-    width: 304px;
+    width: 100%;
+    max-width: 304px;
     padding: 0;
     border: 0;
   }

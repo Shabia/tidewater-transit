@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { situationIds } from "@/data/disruptions";
 import { currentScreen } from "@/lib/app-state";
 import { clockFor } from "@/lib/demo";
 import { initialProposed, proposedReducer, type ProposedAction, type ProposedState } from "@/lib/proposed-state";
@@ -21,6 +22,14 @@ describe("the demo controls", () => {
     expect(clock(run(disruptionEnds))).toBe("07:45");
     expect(clock(run(endTimeChanges, disruptionEnds))).toBe("07:45");
     expect(clock(run({ type: "setSituation", situation: "later" }))).toBe("06:30");
+  });
+
+  it("start Plan's time at the clock", () => {
+    for (const situation of situationIds) {
+      const state = run({ type: "setSituation", situation });
+      expect(state.planForm.time).toBe(clock(state));
+    }
+    expect(run({ type: "setSituation", situation: "later" }, { type: "reset" }).planForm.time).toBe("07:40");
   });
 
   it("can't change the end time once the disruption is over", () => {

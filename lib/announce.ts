@@ -46,9 +46,12 @@ function wordsFor(action: ProposedAction, after: ProposedState): string | null {
   }
 }
 
-/** Adds something to read out when a change isn't one the person made by moving to another screen. */
+/**
+ * Adds something to read out when a change isn't one the person made by moving to another screen.
+ * Anything else they do clears it, so a screen reader can't find old news on the page.
+ */
 export function announce(before: ProposedState, action: ProposedAction, after: ProposedState): ProposedState {
   if (after === before) return after;
   const text = wordsFor(action, after);
-  return text ? { ...after, say: { text } } : after;
+  return { ...after, say: text ? { text } : null };
 }
